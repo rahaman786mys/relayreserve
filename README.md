@@ -24,6 +24,14 @@ A team trading on "will this release ship on time?" gets more than a forecast. I
 
 The reviewer is trusted to check the work behind a digest and can refuse to approve it. The chain verifies signatures, timing and transfers. It does not establish real-world identity, service quality or actual third-party demand.
 
+## Why pm-AMM
+
+- **Built for binary outcomes.** One YES/NO market, priced from its own reserves, with no external price feed or oracle. A release either ships by the deadline or it does not.
+- **A counterparty always exists.** The sponsor has to acquire and hold NO shares. On an order book that needs a resting seller; the AMM quotes both sides continuously.
+- **Time matters.** pm-AMM liquidity scales with `L_eff = L_0 · sqrt(T − t)`, so the curve tightens as the deadline approaches, exactly when the forecast is most useful.
+- **The reserve can hold and redeem outcome tokens.** LPs receive claimable YES+NO pairs and can redeem them 1:1 for collateral. RelayReserve's authority is just another on-chain holder, so pledging, redeeming and routing all use ordinary token accounts.
+- **We did not reimplement it.** RelayReserve CPIs into the deployed pm-AMM program for market creation, resolution and redemption, and uses the SDK for quotes and swaps. The pricing curve is the sponsor's, not ours.
+
 ## Demo
 
 ![RelayReserve replay board](docs/replay.png)
@@ -85,6 +93,15 @@ The rehearsal deploys the program under a fresh keypair, funds local-only test w
 - redemption and routing are exact and repeat-safe.
 
 Environment overrides: `RELAY_RPC` (default `http://127.0.0.1:18999`) and `RELAY_BINARY` (default `program/target/deploy/relay_reserve.so`).
+
+Each rehearsal deploys the program under a fresh keypair, so program addresses and signatures differ between runs. `public/rehearsal.json` records the exact run the replay board displays.
+
+## What comes next
+
+- Deploy the program to devnet and open the first public release market.
+- Sponsor tooling: a form that builds the `open` transaction, plus a receipt viewer keyed by release digest.
+- More reserve backers: several NO holders pledging into one reserve, each with their own receipt.
+- A dispute window or multiple reviewers before a recovery receipt unlocks the bounty.
 
 ## Attribution
 
