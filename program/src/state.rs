@@ -224,4 +224,59 @@ mod tests {
         assert_eq!(relay.recipient(600).unwrap(), relay.backup);
         assert_eq!(relay.recipient(701).unwrap(), relay.backup);
     }
+
+    #[test]
+    fn terms_are_validated() {
+        let now = 100;
+        let sponsor = Pubkey::new_unique();
+        let valid = || OpenArgs {
+            id: 7,
+            primary: Pubkey::new_unique(),
+            reviewer: Pubkey::new_unique(),
+            backup: Pubkey::new_unique(),
+            trade_close: now + 400,
+            primary_deadline: now + 500,
+            recovery_deadline: now + 600,
+            name: "Release".into(),
+        };
+        let check = |args: &OpenArgs| Relay::new(args, now, sponsor, 255).is_ok();
+        assert!(check(&valid()));
+
+        let mut args = valid();
+        args.trade_close = now + 300;
+        assert!(!check(&args), "trading must close more than 300 seconds out");
+
+        let mut args = valid();
+        args.primary_deadline = args.trade_close;
+        assert!(!check(&args));
+
+        let mut args = valid();
+        args.recovery_deadline = args.primary_deadline;
+        assert!(!check(&args));
+
+        let mut args = valid();
+        args.recovery_deadline = now + 30 * 86_400 + 1;
+        assert!(!check(&args));
+
+        for role in 0..3 {
+            let mut args = valid();
+            match role {
+                0 => args.backup = args.primary,
+                1 => args.reviewer = args.primary,
+                _ => args.backup = args.reviewer,
+            }
+            assert!(!check(&args), "roles must be distinct");
+        }
+
+        let mut args = valid();
+        args.primary = Pubkey::default();
+        assert!(!check(&args));
+
+        let long = "x".repeat(65);
+        for name in ["", "   ", long.as_str(), "bad\0name"] {
+            let mut args = valid();
+            args.name = name.into();
+            assert!(!check(&args), "invalid name {name:?}");
+        }
+    }
 }
