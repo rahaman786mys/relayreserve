@@ -97,6 +97,21 @@ function Mechanism() {
   );
 }
 
+function Ticker() {
+  const terms = ['OPEN', 'TRADE', 'PLEDGE', 'FUND', 'EXTEND', 'ATTEST', 'SETTLE', 'REDEEM', 'ROUTE'];
+  return (
+    <div className="ticker" aria-hidden="true">
+      <div className="ticker-track">
+        {[0, 1].map((copy) => (
+          <span key={copy}>
+            {terms.map((term) => <span className="ticker-item" key={term}>{term}<i /></span>)}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Timeline({ run, index, onChange, playing, onToggle }: {
   run: Run; index: number; onChange: (index: number) => void; playing: boolean; onToggle: () => void;
 }) {
@@ -393,18 +408,22 @@ export function App() {
       <header className="site-header">
         <div className="wrap header-inner">
           <a className="brand" href="#top"><img src={`${import.meta.env.BASE_URL}relay.svg`} width="34" height="34" alt="" />RelayReserve</a>
-          <nav aria-label="Site"><a href="#replay">Replay</a><a href="#rules">Rules</a><a href={sourceUrl}>Source <span aria-hidden="true">↗</span></a></nav>
+          <nav aria-label="Site"><a href="#how">How</a><a href="#replay">Replay</a><a href="#rules">Rules</a><a href={sourceUrl}>Source <span aria-hidden="true">↗</span></a></nav>
         </div>
       </header>
-      <main id="main" className="wrap">
-        <section className="intro" id="top" aria-labelledby="intro-title">
+      <main id="main">
+        <section className="hero-band" id="top" aria-labelledby="intro-title">
+          <div className="wrap intro">
           <div className="intro-copy">
             <h1 id="intro-title">Trade the deadline.<br />Fund the fallback.</h1>
             <p>A Solana prediction market for software releases. Pledge NO shares before a deadline and turn their winnings into a bounty for the backup maintainer.</p>
             <a className="start" href="#replay" onClick={() => choose(selection.path, 0)}>Start the replay <span aria-hidden="true">↓</span></a>
           </div>
           {replay && <ReleaseFork replay={replay} path={selection.path} onSelect={(path) => choose(path, index)} />}
+          </div>
+          <Ticker />
         </section>
+        <div className="wrap">
         <Mechanism />
         <section id="replay" className="replay" aria-labelledby="replay-title" data-path={selection.path}>
           <header className="section-heading">
@@ -430,6 +449,7 @@ export function App() {
           )}
         </section>
         <Rules />
+        </div>
       </main>
       <footer className="site-footer">
         <div className="wrap"><strong>RelayReserve</strong><span>Built on Solana with Spark’s pm-AMM.</span><a href={sourceUrl}>Source and reproduction ↗</a></div>

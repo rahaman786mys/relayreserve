@@ -1,121 +1,134 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import './present.css';
 
-type Scene = { id: string; duration: number; content: ReactNode };
+type Scene = { id: string; duration: number; tone?: 'dark' | 'light'; content: ReactNode };
 
-const mechanism = ['Sponsor', 'YES / NO market', 'Pledge NO', 'Reserve', 'Backup'];
+const delay = (value: string) => ({ '--d': value }) as CSSProperties;
 
 const scenes: Scene[] = [
   {
-    id: 'title',
-    duration: 6,
+    id: 'slip',
+    duration: 3,
     content: (
       <>
-        <p className="kicker">Solana · pm-AMM</p>
-        <h1 className="mega">RelayReserve</h1>
-        <p className="lede">Trade the deadline. Fund the fallback.</p>
+        <p className="tag" style={delay('0.1s')}>Solana · pm-AMM</p>
+        <h1 className="shout">A release<br />slips.</h1>
       </>
     ),
   },
   {
-    id: 'problem',
-    duration: 8,
+    id: 'cost',
+    duration: 3,
     content: (
       <>
-        <h2 className="scene-title">A release slips.</h2>
-        <p className="line" style={{ '--d': '0.6s' } as CSSProperties}>The team needs a backup maintainer.</p>
-        <p className="line accent" style={{ '--d': '1.4s' } as CSSProperties}>Nobody budgeted for one.</p>
+        <h2 className="shout small">The backup<br />is expensive.</h2>
+        <p className="tag muted" style={delay('0.5s')}>Nobody budgeted for one.</p>
       </>
     ),
   },
   {
-    id: 'idea',
-    duration: 7,
+    id: 'turn',
+    duration: 3.5,
     content: (
       <>
-        <h2 className="scene-title wide">So the forecast pays for the fallback.</h2>
-        <p className="line" style={{ '--d': '1s' } as CSSProperties}>A pledged NO position becomes the recovery bounty.</p>
+        <h2 className="shout small">So we made<br />it a market.</h2>
+        <span className="sweep" aria-hidden="true" />
       </>
     ),
   },
   {
-    id: 'mechanism',
-    duration: 14,
+    id: 'name',
+    duration: 4,
     content: (
       <>
-        <h2 className="scene-title">One position, one purpose.</h2>
-        <div className="flow">
-          {mechanism.map((label, i) => (
-            <Fragment key={label}>
-              {i > 0 && <span className="flow-arrow" style={{ '--d': `${0.4 + i * 0.7}s` } as CSSProperties}>→</span>}
-              <div className={`flow-node${i === mechanism.length - 1 ? ' paid' : ''}`} style={{ '--d': `${0.2 + i * 0.7}s` } as CSSProperties}>
-                {label}
-              </div>
-            </Fragment>
+        <h1 className="mega gradient">RelayReserve</h1>
+        <p className="tag" style={delay('0.6s')}>Trade the deadline. Fund the fallback.</p>
+      </>
+    ),
+  },
+  {
+    id: 'flow',
+    duration: 4.5,
+    content: (
+      <>
+        <p className="tag" style={delay('0.1s')}>One position, one purpose</p>
+        <p className="kinetic">
+          {['TRADE', 'PLEDGE', 'SIGN', 'SETTLE', 'PAY'].map((word, i) => (
+            <span key={word} style={delay(`${0.2 + i * 0.4}s`)}>{word}{i < 4 && <b aria-hidden="true">→</b>}</span>
           ))}
-        </div>
-        <p className="note" style={{ '--d': '4s' } as CSSProperties}>On a miss, the NO shares redeem 1:1 into the reserve.</p>
-        <p className="note accent" style={{ '--d': '5s' } as CSSProperties}>The backup is paid only with an approved recovery receipt.</p>
+        </p>
       </>
     ),
   },
   {
-    id: 'receipts',
-    duration: 11,
+    id: 'no',
+    duration: 3.5,
     content: (
       <>
-        <h2 className="scene-title">The chain decides.</h2>
-        <ul className="receipts">
-          <li style={{ '--d': '0.5s' } as CSSProperties}><span>Primary + reviewer sign</span><b className="yes">YES</b></li>
-          <li style={{ '--d': '1.3s' } as CSSProperties}><span>No receipt by the deadline</span><b className="no">NO</b></li>
-          <li style={{ '--d': '2.1s' } as CSSProperties}><span>Backup + reviewer sign</span><b className="bounty">BOUNTY</b></li>
-        </ul>
-        <p className="note" style={{ '--d': '3.2s' } as CSSProperties}>The reviewer checks the work. The program checks the signatures, the time and the money.</p>
+        <p className="tag" style={delay('0.1s')}>No receipt by the deadline?</p>
+        <h2 className="shout small" style={delay('0.4s')}>NO payout<br /><span className="dim">to the company.</span></h2>
       </>
     ),
   },
   {
-    id: 'evidence',
-    duration: 10,
+    id: 'bounty',
+    duration: 3.5,
     content: (
       <>
-        <h2 className="scene-title">Verified, not mocked.</h2>
-        <ul className="facts">
-          <li style={{ '--d': '0.4s' } as CSSProperties}>Both outcomes replayed</li>
-          <li style={{ '--d': '0.9s' } as CSSProperties}>Every step a confirmed transaction</li>
-          <li style={{ '--d': '1.4s' } as CSSProperties}>Rejected attempts recorded</li>
-          <li style={{ '--d': '1.9s' } as CSSProperties}>Exact balances asserted</li>
-        </ul>
-        <p className="note" style={{ '--d': '2.6s' } as CSSProperties}>Surfpool fork of Solana devnet · the real pm-AMM program · mock USDC</p>
+        <p className="tag" style={delay('0.1s')}>Approved recovery receipt?</p>
+        <h2 className="shout small" style={delay('0.4s')}>The bounty<br /><span className="mint">moves.</span></h2>
       </>
     ),
   },
   {
-    id: 'demo',
-    duration: 10,
+    id: 'board',
+    duration: 4,
     content: (
       <>
-        <h2 className="scene-title">See it move.</h2>
         <div className="board-frame">
           <img src={`${import.meta.env.BASE_URL}replay-board.png`} alt="RelayReserve replay board showing a confirmed transaction, the reserve ledger and the rejected attempts" />
         </div>
-        <p className="note" style={{ '--d': '2.4s' } as CSSProperties}>Every step is a confirmed transaction. The reserve moves with it.</p>
+        <p className="tag on-frame" style={delay('0.4s')}>Every step a confirmed transaction.</p>
       </>
     ),
   },
   {
-    id: 'close',
-    duration: 8,
+    id: 'rejected',
+    duration: 4,
     content: (
       <>
-        <h2 className="mega small">RelayReserve</h2>
-        <p className="lede">A market with a backup plan.</p>
-        <ul className="links">
-          <li>rahaman786mys.github.io/relayreserve</li>
-          <li>github.com/rahaman786mys/relayreserve</li>
+        <p className="tag" style={delay('0.1s')}>And the program says no when it should</p>
+        <ul className="chips">
+          {['WrongWindow', 'WrongSigner', 'RecoveryPending', 'WrongAccount', 'AlreadyExtended'].map((reason, i) => (
+            <li key={reason} style={delay(`${0.35 + i * 0.15}s`)}>{reason}</li>
+          ))}
         </ul>
-        <p className="note">Built with pm-AMM by Spark · Solana</p>
+      </>
+    ),
+  },
+  {
+    id: 'numbers',
+    duration: 3.5,
+    content: (
+      <>
+        <p className="figures"><span>2</span> outcomes</p>
+        <p className="figures"><span>10</span> transactions each</p>
+        <p className="tag muted" style={delay('0.6s')}>On a devnet fork. Against the real pm-AMM.</p>
+      </>
+    ),
+  },
+  {
+    id: 'end',
+    duration: 5.5,
+    content: (
+      <>
+        <h2 className="mega gradient">RelayReserve</h2>
+        <p className="tag" style={delay('0.4s')}>A market with a backup plan.</p>
+        <p className="links" style={delay('0.8s')}>
+          rahaman786mys.github.io/relayreserve<br />
+          github.com/rahaman786mys/relayreserve
+        </p>
       </>
     ),
   },
@@ -123,7 +136,8 @@ const scenes: Scene[] = [
 
 export function Presentation() {
   const [index, setIndex] = useState(() => {
-    const requested = Number(new URLSearchParams(window.location.search).get('present'));
+    const params = new URLSearchParams(window.location.search);
+    const requested = Number(params.get('present') ?? params.get('trailer'));
     return Number.isInteger(requested) && requested >= 0 && requested < scenes.length ? requested : 0;
   });
 
@@ -136,9 +150,10 @@ export function Presentation() {
   const scene = scenes[index];
 
   return (
-    <main className="deck" key={scene.id}>
+    <main className="deck">
+      <div className="letterbox" aria-hidden="true" />
       <div className="deck-brand" aria-hidden="true">RelayReserve</div>
-      <section className="scene">{scene.content}</section>
+      <section className="scene" key={scene.id}>{scene.content}</section>
       <div className="deck-progress" aria-hidden="true">
         {scenes.map((item, i) => (
           <span key={item.id} className={i < index ? 'done' : i === index ? 'active' : undefined} style={{ flex: item.duration }} />

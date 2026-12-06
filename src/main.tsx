@@ -10,6 +10,7 @@ import { App } from './App';
 import { Presentation } from './Presentation';
 import './styles.css';
 
-const present = new URLSearchParams(window.location.search).has('present');
+const params = new URLSearchParams(window.location.search);
+const present = params.has('present') || params.has('trailer');
 
 createRoot(document.getElementById('root')!).render(present ? <Presentation /> : <App />);
