@@ -1,0 +1,11 @@
+node_modules/
+dist/
+program/target/
+.local/
+.surfpool/
+.env*
+*-keypair.json
+*wallet.json
+*.log
+
+program/cargo-build-sbf-child-script-cargo.sh

@@ -1,0 +1,84 @@
+# RelayReserve
+
+A release-deadline prediction market on Solana that turns a pledged NO position into a recovery bounty.
+
+A team trading on "will this release ship on time?" gets more than a forecast. If the release misses, the money behind the NO position becomes a budget for the backup maintainer who picks it up. The rules are enforced by an on-chain program, and the demo replay shows every confirmed transaction.
+
+## How it works
+
+1. **Open.** A sponsor names a primary maintainer, a reviewer and a backup maintainer, then sets the trading close, primary deadline and recovery deadline. The program creates a binary pm-AMM market and keeps its settlement authority in a program-derived account.
+2. **Trade and pledge.** Anyone trades against the pm-AMM curve. The sponsor buys NO shares and pledges them to the reserve. Pledged shares are no longer in the sponsor's custody.
+3. **Attest.** Between trading close and the primary deadline, the primary maintainer and the reviewer co-sign a nonzero release digest. The receipt records Solana time. No receipt by the deadline settles the market to NO.
+4. **Settle and redeem.** Anyone can resolve the linked pm-AMM market from the stored receipt. On a miss, the pledged NO shares redeem for one mUSDC per share into the reserve. Swap fees earned by the reserve also stay there.
+5. **Pay the fallback.** After a miss, the backup maintainer and the same reviewer co-sign a recovery digest inside the recovery window. Only then can anyone route the reserve to the backup's token account. Without that receipt, the reserve returns to the sponsor once the recovery deadline passes. If the primary shipped, the reserve's creator fees go back to the sponsor.
+
+The reviewer is trusted to check the work behind a digest and can refuse to approve it. The chain verifies signatures, timing and transfers. It does not establish real-world identity, service quality or actual third-party demand.
+
+## Demo
+
+![RelayReserve replay board](docs/replay.png)
+
+- **Replay (no wallet):** the Vite board in `src/` reads `public/rehearsal.json` and presents the confirmed transactions of both outcomes, with the reserve balance moving step by step.
+- **Evidence:** `public/rehearsal.json` is generated only after every assertion in `scripts/rehearse.cjs` passes. It records both runs, the signatures, slots, block times, release digests, signer roles, odds before and after the trade, and the exact amounts.
+- **Cluster:** both runs were executed on a local Surfpool fork of Solana devnet against the real deployed pm-AMM program and mock USDC mint. Nothing here touches mainnet or real funds.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `program/` | The RelayReserve SBF program: `open`, `record primary`, `resolve`, `redeem reserve`, `record recovery`, `route reserve` |
+| `client/relay.cjs` | Address derivation, instruction builders, pm-AMM SDK helpers, account readers |
+| `scripts/rehearse.cjs` | End-to-end rehearsal with assertions for both outcomes |
+| `src/` | React replay board |
+| `public/rehearsal.json` | Verified transaction evidence |
+| `docs/superpowers/` | Design spec and implementation plan |
+
+## Reproduce
+
+Prerequisites:
+
+- Node 20.19 or newer
+- Rust with Agave 2.3.13 (`cargo build-sbf` from the Agave release)
+- Surfpool 1.9.0 with access to Solana devnet (the fork fetches pm-AMM and mUSDC from devnet on demand)
+
+Build and test the program:
+
+```bash
+cd program
+cargo build-sbf
+cargo test
+```
+
+`Cargo.lock` is committed. It pins a few transitive crates to versions that still build with the SBF platform-tools Rust toolchain; keep `--locked` builds.
+
+Start an isolated validator, then run the rehearsal:
+
+```bash
+surfpool start --network devnet --port 18999 --ws-port 19000 --no-studio --no-tui
+```
+
+```bash
+npm install
+npm run rehearse
+npm run build
+```
+
+The rehearsal deploys the program under a fresh keypair, funds local-only test wallets, advances only the isolated validator's clock, and asserts:
+
+- a receipt outside its window is rejected;
+- the wrong signer is rejected;
+- the reserve cannot pay either destination while a recovery is pending without an approved receipt;
+- the backup, and only the backup, receives the bounty after approval;
+- redemption and routing are exact and repeat-safe.
+
+Environment overrides: `RELAY_RPC` (default `http://127.0.0.1:18999`) and `RELAY_BINARY` (default `program/target/deploy/relay_reserve.so`).
+
+## Attribution
+
+Built for the Solana Perps and Prediction Markets hackathon (December 2026).
+
+- **New for this event:** the RelayReserve program, the receipt and payout rules, the Node client and rehearsal, and the replay board.
+- **Third-party infrastructure:** [pm-AMM](https://github.com/solana-foundation/pm-amm) by Spark, an open prediction-market engine on Solana (MIT). This project uses the deployed devnet program `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` and the `@pm-amm/sdk` package without modifying them. The local checkout in the development workspace was used only as a reference.
+- **Typeface:** Barlow Semi Condensed (SIL Open Font License), packaged by Fontsource.
+
+Only mock USDC (six decimals) is used. The demo does not represent a deployed production program or real-money trading.
