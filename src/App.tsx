@@ -51,14 +51,14 @@ function ReleaseFork({ replay, path, onSelect }: { replay: Replay; path: Path; o
 function Mechanism() {
   return (
     <section className="mechanism" id="how" aria-labelledby="how-title">
-      <header className="section-heading">
+      <header className="section-heading reveal">
         <div>
           <h2 id="how-title">A market with a payout valve</h2>
           <p>Three moves turn a forecast into a funded fallback.</p>
         </div>
       </header>
       <ol className="mechanism-grid">
-        <li>
+        <li className="reveal">
           <svg className="figure figure-price" viewBox="0 0 220 110" aria-hidden="true">
             <path className="fig-axis" d="M14 96H206M14 96V12" />
             <path className="fig-guide" d="M108 58V96M108 58H14" />
@@ -68,7 +68,7 @@ function Mechanism() {
           <h3>Price the deadline</h3>
           <p>Traders buy YES or NO on the pm-AMM curve. The price is the market's forecast of an on-time release.</p>
         </li>
-        <li>
+        <li className="reveal">
           <svg className="figure figure-receipt" viewBox="0 0 220 110" aria-hidden="true">
             <rect className="fig-receipt" x="54" y="10" width="112" height="76" rx="2" />
             <path className="fig-receipt" d="M54 86l7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5" />
@@ -79,7 +79,7 @@ function Mechanism() {
           <h3>Sign the receipt</h3>
           <p>The maintainer and reviewer co-sign a release digest inside the window. The chain records who signed and when.</p>
         </li>
-        <li>
+        <li className="reveal">
           <svg className="figure figure-fork" viewBox="0 0 220 110" aria-hidden="true">
             <path className="fig-line" d="M14 55h52" />
             <path className="fig-line" d="M66 55c34 0 30-30 60-30h22" />
@@ -157,7 +157,7 @@ function Ledger({ run }: { run: Run }) {
         {rows.map(([label, value]) => (
           <div key={label} className={value === '0' ? 'is-zero' : undefined}>
             <dt>{label}</dt>
-            <dd>{amount(value)}</dd>
+            <dd key={value} className="pop">{amount(value)}</dd>
           </div>
         ))}
       </dl>
@@ -204,13 +204,13 @@ function ReserveFlow({ run, index }: { run: Run; index: number }) {
     <section className="reserve-flow" aria-label="Reserve cash flow at this step">
       <div className="reserve-heading">
         <strong>Reserve cash flow</strong>
-        <span className="reserve-status">{status[stage]}</span>
+        <span className="reserve-status" key={status[stage]}>{status[stage]}</span>
       </div>
       <dl className="flow-figures">
         {figures.map(({ label, value, unit }) => (
           <div key={label} data-reached={value !== null}>
             <dt>{label}</dt>
-            <dd><strong>{value === null ? '—' : amount(value)}</strong><span>{unit}</span></dd>
+            <dd><strong key={value ?? 'empty'} className="pop">{value === null ? '—' : amount(value)}</strong><span>{unit}</span></dd>
           </div>
         ))}
       </dl>
@@ -259,8 +259,10 @@ function Transaction({ run, index, onChange }: { run: Run; index: number; onChan
         <span className="confirmed"><span aria-hidden="true">✓</span> Confirmed on fork</span>
       </div>
       <div className="progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
-      <h3 id="transaction-title">{title}</h3>
-      <p className="effect">{effect}</p>
+      <div className="transaction-body" key={step.signature}>
+        <h3 id="transaction-title">{title}</h3>
+        <p className="effect">{effect}</p>
+      </div>
       <ReserveFlow run={run} index={index} />
       <dl className="transaction-meta">
         <div><dt>Signed or triggered by</dt><dd>{actor}</dd></div>
@@ -318,16 +320,37 @@ function MarketTerms({ replay, run }: { replay: Replay; run: Run }) {
   );
 }
 
+function Stats() {
+  const figures: Array<[string, string]> = [
+    ['2', 'Outcomes verified'],
+    ['20', 'Confirmed transactions'],
+    ['5', 'Rejected attempts'],
+    ['8', 'Program instructions'],
+  ];
+  return (
+    <section className="stats reveal" aria-label="Project at a glance">
+      <dl>
+        {figures.map(([value, label]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function Rules() {
   return (
     <section className="rules" id="rules" aria-labelledby="rules-title">
-      <h2 id="rules-title">What the program enforces</h2>
+      <h2 id="rules-title" className="reveal">What the program enforces</h2>
       <ol>
-        <li><h3>Trade, then attest.</h3><p>Trading closes before the primary maintainer and reviewer can sign. An on-time receipt settles the market to YES. No receipt at the deadline settles it to NO.</p></li>
-        <li><h3>Make the miss fund the work.</h3><p>The program redeems pledged NO shares at one mUSDC each on a miss. The reserve pays the named backup only after the backup and reviewer sign a recovery receipt.</p></li>
-        <li><h3>Return unused funds.</h3><p>If the primary ships, the losing shares redeem for zero and the sponsor gets the creator fees. If nobody approves a recovery in time, the remaining reserve goes to the sponsor.</p></li>
+        <li className="reveal"><h3>Trade, then attest.</h3><p>Trading closes before the primary maintainer and reviewer can sign. An on-time receipt settles the market to YES. No receipt at the deadline settles it to NO.</p></li>
+        <li className="reveal"><h3>Make the miss fund the work.</h3><p>The program redeems pledged NO shares at one mUSDC each on a miss. The reserve pays the named backup only after the backup and reviewer sign a recovery receipt.</p></li>
+        <li className="reveal"><h3>Return unused funds.</h3><p>If the primary ships, the losing shares redeem for zero and the sponsor gets the creator fees. If nobody approves a recovery in time, the remaining reserve goes to the sponsor.</p></li>
       </ol>
-      <p className="trust-note"><strong>What a receipt proves:</strong> the named parties signed a release digest within the window. The reviewer checks the actual work.</p>
+      <p className="trust-note reveal"><strong>What a receipt proves:</strong> the named parties signed a release digest within the window. The reviewer checks the actual work.</p>
     </section>
   );
 }
@@ -402,6 +425,25 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.in)'));
+    if (reduce) {
+      nodes.forEach((node) => node.classList.add('in'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [replay]);
+
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -415,7 +457,7 @@ export function App() {
         <section className="hero-band" id="top" aria-labelledby="intro-title">
           <div className="wrap intro">
           <div className="intro-copy">
-            <h1 id="intro-title">Trade the deadline.<br />Fund the fallback.</h1>
+            <h1 id="intro-title"><span>Trade the deadline.</span><span>Fund the fallback.</span></h1>
             <p>A Solana prediction market for software releases. Pledge NO shares before a deadline and turn their winnings into a bounty for the backup maintainer.</p>
             <a className="start" href="#replay" onClick={() => choose(selection.path, 0)}>Start the replay <span aria-hidden="true">↓</span></a>
           </div>
@@ -426,14 +468,14 @@ export function App() {
         <div className="wrap">
         <Mechanism />
         <section id="replay" className="replay" aria-labelledby="replay-title" data-path={selection.path}>
-          <header className="section-heading">
+          <header className="section-heading reveal">
             <div><h2 id="replay-title">Release replay</h2><p>{run ? pathLabels[run.path] : 'Recorded transactions'} · test mUSDC</p></div>
             {replay && <a className="evidence-link" href={replayUrl}>Evidence JSON <span aria-hidden="true">↗</span></a>}
           </header>
           <p className="sr-only" aria-live="polite">{run && step ? `${pathLabels[run.path]}. Transaction ${index + 1} of ${run.steps.length}: ${describe(run, step.id).title}.` : ''}</p>
           {run && replay ? (
             <>
-              <div className="replay-grid">
+              <div className="replay-grid reveal">
                 <div className="replay-side">
                   <Timeline run={run} index={index} onChange={(next) => choose(run.path, next)} playing={playing} onToggle={() => setPlaying((value) => !value)} />
                   <Ledger run={run} />
@@ -448,6 +490,7 @@ export function App() {
             <p className="empty" role="status">{unavailable ? 'No replay data is available. Run the rehearsal to generate the transaction record.' : 'Loading the recorded transactions…'}</p>
           )}
         </section>
+        <Stats />
         <Rules />
         </div>
       </main>
