@@ -2,6 +2,8 @@
 
 A release-deadline prediction market on Solana that turns a pledged NO position into a recovery bounty.
 
+**Live replay:** <https://rahaman786mys.github.io/relayreserve/> · **Source:** <https://github.com/rahaman786mys/relayreserve>
+
 A team trading on "will this release ship on time?" gets more than a forecast. If the release misses, the money behind the NO position becomes a budget for the backup maintainer who picks it up. The rules are enforced by an on-chain program, and the demo replay shows every confirmed transaction.
 
 ## How it works
