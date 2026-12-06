@@ -6,6 +6,14 @@ A release-deadline prediction market on Solana that turns a pledged NO position 
 
 A team trading on "will this release ship on time?" gets more than a forecast. If the release misses, the money behind the NO position becomes a budget for the backup maintainer who picks it up. The rules are enforced by an on-chain program, and the demo replay shows every confirmed transaction.
 
+## 60-second tour
+
+1. Open the [live replay](https://rahaman786mys.github.io/relayreserve/). It starts on the last verified transaction of the missed-deadline run: the backup has been paid.
+2. Step with the arrow keys or press **Play**. Each step shows the transaction, its signer, the reserve balance and the confirmed signature. Every step is linked, for example `#recovery/redeem`.
+3. Switch the fork at the top to **Shipped on time** to replay the other outcome: the NO position redeems for zero and the creator fees return to the sponsor.
+4. Expand **Market terms and evidence** for addresses, deadlines, the validator and the program binary hash. The evidence JSON is linked next to the section heading.
+5. The chips under the replay are attempts the program rejected during the run: `WrongWindow`, `WrongSigner`, `RecoveryPending` and `WrongAccount`.
+
 ## How it works
 
 1. **Open.** A sponsor names a primary maintainer, a reviewer and a backup maintainer, then sets the trading close, primary deadline and recovery deadline. The program creates a binary pm-AMM market and keeps its settlement authority in a program-derived account.
@@ -21,7 +29,7 @@ The reviewer is trusted to check the work behind a digest and can refuse to appr
 ![RelayReserve replay board](docs/replay.png)
 
 - **Replay (no wallet):** the Vite board in `src/` reads `public/rehearsal.json` and presents the confirmed transactions of both outcomes, with the reserve balance moving step by step.
-- **Evidence:** `public/rehearsal.json` is generated only after every assertion in `scripts/rehearse.cjs` passes. It records both runs, the signatures, slots, block times, release digests, signer roles, odds before and after the trade, and the exact amounts.
+- **Evidence:** `public/rehearsal.json` is generated only after every assertion in `scripts/rehearse.cjs` passes. It records both runs, the signatures, slots, block times, release artifacts and digests, signer roles, odds before and after the trade, the exact amounts, and every rejected attempt with its program error.
 - **Cluster:** both runs were executed on a local Surfpool fork of Solana devnet against the real deployed pm-AMM program and mock USDC mint. Nothing here touches mainnet or real funds.
 
 ## Repository layout
@@ -33,7 +41,9 @@ The reviewer is trusted to check the work behind a digest and can refuse to appr
 | `scripts/rehearse.cjs` | End-to-end rehearsal with assertions for both outcomes |
 | `src/` | React replay board |
 | `public/rehearsal.json` | Verified transaction evidence |
+| `docs/ARCHITECTURE.md` | Accounts, instructions, invariants and trust model |
 | `docs/superpowers/` | Design spec and implementation plan |
+| `.github/workflows/ci.yml` | Program tests and web build on every push |
 
 ## Reproduce
 
