@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "cluster": "Surfpool devnet fork",
+  "version": "1.9.0",
+  "capturedAt": "2026-12-06T21:30:24.090Z",
+  "program": "AWcibAstAonKByoAv4oogK85QmZ6c58Q3ZXpXdvAdMEx",
+  "marketProgram": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "mockUsdc": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+  "binaryHash": "e2be9009c8b8698d2de71d8fd446a357df42058e2a9f4ed7af06f808b625f378",
+  "runs": [
+    {
+      "path": "recovery",
+      "title": "Fieldnote SDK v2.4",
+      "market": "41RxvEJQ6XqVfqnWHHrwmGeQxftykrYc7zTJgDbAAYiV",
+      "state": "EJnDmNbh16gJJe5buC83KEBmnVADPXwyvT8At7MS2i61",
+      "authority": "9jx5jwQqSwGac4ZnKGkFPHRX6KW1Q9ShqeicnpR5QHKU",
+      "deadlines": {
+        "tradeClose": 1796593024,
+        "primaryDeadline": 1796593144,
+        "recoveryDeadline": 1796593384
+      },
+      "odds": {
+        "yesBefore": 0.5000000010006073,
+        "yesAfter": 0.45235836407941926
+      },
+      "steps": [
+        {
+          "id": "open",
+          "signature": "4G3b8y6wCvxGAmu2xaNX3r7bsFTg4eSwEPSd6Dr3XTcVbUpkYs1orjEq7McesHnfcn4URuj1bBmeTe9vWbRWSgbT",
+          "slot": 530237218,
+          "timestamp": 1796592605
+        },
+        {
+          "id": "seed",
+          "signature": "59Y7Aq2NaERwdfaT4yn8cK4xP8hZNDzmRHRYS4HsmZVp1Ra8Jt38s38XVRY9TqLD47YnwfTdzWidzofq2iLsT4ty",
+          "slot": 530237219,
+          "timestamp": 1796592606
+        },
+        {
+          "id": "trade",
+          "signature": "3QyozXu6ptHu3CeXxDh1y27kjnn4ZPXTf6LBcsU5sDHTA5MPdKkfUvVm2FgeM22cQny4ydNtm4BTeLKy69ASiMzv",
+          "slot": 530237220,
+          "timestamp": 1796592607
+        },
+        {
+          "id": "pledge",
+          "signature": "Ejccu6tPJMY1TwS4GLXWYjAVJMvHCa1H8D9qHfyWyX8pzhVs8hrZgjDp4UrhXXdjpz9pVfDwcCTJMqwEMeKgg8e",
+          "slot": 530237221,
+          "timestamp": 1796592608
+        },
+        {
+          "id": "settle",
+          "signature": "2s52pGTn2M2ztdL1YFsrt8pBU5huQMsttuhTLoFHGVvKsNYMfh2dDojvsTrKtbCAmNrUfeU1EWHLrjEAbyzvDDxJ",
+          "slot": 530237759,
+          "timestamp": 1796593147
+        },
+        {
+          "id": "redeem",
+          "signature": "6LumJX5iJ1ADCcp573kXrjBaDdqZwP345ciYdzai49ikUkHVx2cxDaH1zGQ1WB5qh1dPcPGNkywjxN92UnmqK4y",
+          "slot": 530237760,
+          "timestamp": 1796593148
+        },
+        {
+          "id": "recovery",
+          "signature": "3zntjc2kyNPm7CmUzKhhMC9tyfd6BpgmWgmrAxkiHubfUzikhGHwHL6TebmCdyp6xmt9rkzC1UFBJKDzmLSK2ZDg",
+          "slot": 530237761,
+          "timestamp": 1796593149
+        },
+        {
+          "id": "route",
+          "signature": "3HTHLT29g8wKe77cnWd2MxqyLzHuqpsp4v21fRiaEaEzX4LGyDBuYzyqz5Y8zRCVCACoh34sQdciHwWhk2z7ytQh",
+          "slot": 530237762,
+          "timestamp": 1796593150
+        }
+      ],
+      "roles": {
+        "sponsor": "7vqkKye4aEBzkHLVapD2hui1RHV7igmS2An1u8ksdyP3",
+        "primary": "E4gase3xsrjgaDNtCxKgmqxsZwozyJ8zQAmz6aYmyHat",
+        "reviewer": "36uotAJdYJMKvXxaA5xxAL5rYYihxcWkKDGx1ZFmA8Z3",
+        "backup": "6paSgXP3ExnFG8MRCHRLaniRc63vvpigeFzF6Qnyy77U",
+        "maker": "HhPBbPT34cvzxFoE3sufHHnBzMZEfq8brUvBVpuLnEXu",
+        "keeper": "HJu3KVTbo9Rso86jHSnLur5HX26McuiXUUs1Mt3wYrBo"
+      },
+      "receipts": {
+        "primary": null,
+        "recovery": {
+          "digest": "bc16cece66df5cc7fd58b5f858010ca1c17ebf0be493d851d90f2fd852863639",
+          "timestamp": 1796593148
+        }
+      },
+      "amounts": {
+        "liquidity": "250000000",
+        "spent": "40000000",
+        "pledged": "74834759",
+        "redeemed": "74834759",
+        "fees": "400000",
+        "paid": "75234759",
+        "returned": "0"
+      }
+    },
+    {
+      "path": "shipped",
+      "title": "Fieldnote SDK v2.4",
+      "market": "6zJSViiA1fqXh26sr3gKLuz3oXqWLW36Xav3uqtBNbua",
+      "state": "86zZo9E3JfMbSrV1HSWnqxGPaUJMprkYVjhFZXDrPvLc",
+      "authority": "DLTi17pJJfQKg2awvYYGNmv1UKueUGWWxscmMXgKh3uR",
+      "deadlines": {
+        "tradeClose": 1796593572,
+        "primaryDeadline": 1796593692,
+        "recoveryDeadline": 1796593932
+      },
+      "odds": {
+        "yesBefore": 0.5000000010006073,
+        "yesAfter": 0.45235836407941926
+      },
+      "steps": [
+        {
+          "id": "open",
+          "signature": "2PEpGsHB9eecWP7XeJPJktKHJpSjrXuH19xmLuNaPJx9G2Fzf9pxsGkgdf4qk88dttmtau9GaSHWyLvCFEHHvGe8",
+          "slot": 530237765,
+          "timestamp": 1796593153
+        },
+        {
+          "id": "seed",
+          "signature": "4sieUWx97ccd6NdH3hufkErXgRh8z9Z7wYZPXrC2W9MKm7UbPhwdW84SWDJ3fs9CFkPeMxm6jaHpSbpQ5MjiWABo",
+          "slot": 530237766,
+          "timestamp": 1796593154
+        },
+        {
+          "id": "trade",
+          "signature": "4ZqhriM4ZK7v7rEnyK4aYKqfVzDq35pTt7vCTGJg5eME6yWiDpamABnnFQAYTYdB36YA3wSF7YPDoBH8kMw7X3LV",
+          "slot": 530237767,
+          "timestamp": 1796593155
+        },
+        {
+          "id": "pledge",
+          "signature": "5LrCAmKWzLNEw2Mh81DySsdVXAb6YgKUo5e2rsH9vvxhmMPveuqVejG5VxLeD5znyZsH4aunoHUZDLsHySSVB1M",
+          "slot": 530237768,
+          "timestamp": 1796593156
+        },
+        {
+          "id": "primary",
+          "signature": "4oRpYDhMY1v6ZKMNNjvwbViP3czCKfsEH151xJSUaPcWjdCc9uMjQE8LaqoC8vEpANDTzmwsTiLsu6rdQzrHTX2c",
+          "slot": 530238187,
+          "timestamp": 1796593575
+        },
+        {
+          "id": "settle",
+          "signature": "3yJGWv3TrCmc21aMomfyqwKvGTMBHGJKXNyDJXptUECzFGqZzkVFEDKHzx6fwqfJktyDrRhoVkMNCffnJSHyaE8y",
+          "slot": 530238307,
+          "timestamp": 1796593695
+        },
+        {
+          "id": "redeem",
+          "signature": "45RESKZ5XWFJ3ddudo1UZbbjtWsSjTf6gVHAX4WKB2X5BGNeESb2s7Bye4mhBw6cVv9K6HraaNZZn7xQ7e1UG8DE",
+          "slot": 530238308,
+          "timestamp": 1796593696
+        },
+        {
+          "id": "route",
+          "signature": "s5Tun3D2z4oTM8zY6uRvMhGjCzSiKaoxwwJGSiFj4LnYdg1Nzt1GothFm6uWhkj4bJHV5DuuFR82dSBdNYuAHGa",
+          "slot": 530238309,
+          "timestamp": 1796593697
+        }
+      ],
+      "roles": {
+        "sponsor": "7vqkKye4aEBzkHLVapD2hui1RHV7igmS2An1u8ksdyP3",
+        "primary": "E4gase3xsrjgaDNtCxKgmqxsZwozyJ8zQAmz6aYmyHat",
+        "reviewer": "36uotAJdYJMKvXxaA5xxAL5rYYihxcWkKDGx1ZFmA8Z3",
+        "backup": "AK3cpatVYXYD3HaSC9reecjUec8xfcELmDwBwd8mpZ3A",
+        "maker": "HhPBbPT34cvzxFoE3sufHHnBzMZEfq8brUvBVpuLnEXu",
+        "keeper": "HJu3KVTbo9Rso86jHSnLur5HX26McuiXUUs1Mt3wYrBo"
+      },
+      "receipts": {
+        "primary": {
+          "digest": "2de5f5cec2596adfbd28d41db0519eff8089244aa48d0f7b379520c3ec0570c2",
+          "timestamp": 1796593574
+        },
+        "recovery": null
+      },
+      "amounts": {
+        "liquidity": "250000000",
+        "spent": "40000000",
+        "pledged": "74834759",
+        "redeemed": "0",
+        "fees": "400000",
+        "paid": "0",
+        "returned": "400000"
+      }
+    }
+  ]
+}
