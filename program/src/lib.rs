@@ -26,8 +26,22 @@ fn process_instruction(program: &Pubkey, accounts: &[AccountInfo], data: &[u8]) 
         Some((&3, [])) => redeem(program, accounts),
         Some((&4, digest)) => record(program, accounts, true, digest),
         Some((&5, [])) => route(program, accounts),
+        Some((&6, args)) => fund(program, accounts, u64_arg(args)?),
+        Some((&7, args)) => extend(program, accounts, i64_arg(args)?),
         _ => Err(ProgramError::InvalidInstructionData),
     }
+}
+
+fn u64_arg(args: &[u8]) -> Result<u64, ProgramError> {
+    args.try_into()
+        .map(u64::from_le_bytes)
+        .map_err(|_| ProgramError::InvalidInstructionData)
+}
+
+fn i64_arg(args: &[u8]) -> Result<i64, ProgramError> {
+    args.try_into()
+        .map(i64::from_le_bytes)
+        .map_err(|_| ProgramError::InvalidInstructionData)
 }
 
 fn open(program: &Pubkey, accounts: &[AccountInfo], args: OpenArgs) -> ProgramResult {
@@ -124,6 +138,52 @@ fn record(
             .try_into()
             .map_err(|_| ProgramError::InvalidInstructionData)?,
     )?;
+    relay.store(state)
+}
+
+fn fund(program: &Pubkey, accounts: &[AccountInfo], amount: u64) -> ProgramResult {
+    let [state, sponsor, authority, sponsor_collateral, reserve_collateral, mint, token] = accounts
+    else {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    };
+    let mut relay = Relay::load(state, program)?;
+    if sponsor.key != &relay.sponsor || !sponsor.is_signer {
+        return Err(RelayError::WrongSigner.into());
+    }
+    let bump = [relay.authority_bump];
+    let seeds = authority_seeds(state.key, &bump);
+    check_authority(program, authority, &seeds)?;
+    if mint.key != &market::COLLATERAL {
+        return Err(RelayError::WrongAccount.into());
+    }
+    market::check_ata(sponsor_collateral, sponsor.key, mint.key)?;
+    market::check_ata(reserve_collateral, authority.key, mint.key)?;
+    relay.fund(Clock::get()?.unix_timestamp, amount)?;
+    market::transfer(
+        sponsor_collateral,
+        reserve_collateral,
+        sponsor,
+        mint,
+        token,
+        amount,
+        None,
+    )?;
+    relay.store(state)
+}
+
+fn extend(program: &Pubkey, accounts: &[AccountInfo], extension: i64) -> ProgramResult {
+    let [state, sponsor, reviewer] = accounts else {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    };
+    let mut relay = Relay::load(state, program)?;
+    if sponsor.key != &relay.sponsor
+        || reviewer.key != &relay.reviewer
+        || !sponsor.is_signer
+        || !reviewer.is_signer
+    {
+        return Err(RelayError::WrongSigner.into());
+    }
+    relay.extend(Clock::get()?.unix_timestamp, extension)?;
     relay.store(state)
 }
 
@@ -228,7 +288,7 @@ fn route(program: &Pubkey, accounts: &[AccountInfo]) -> ProgramResult {
     let amount = market::balance(source, authority.key, mint.key)?;
     if amount > 0 {
         market::balance(destination, &recipient, mint.key)?;
-        market::transfer(source, destination, authority, mint, token, amount, &seeds)?;
+        market::transfer(source, destination, authority, mint, token, amount, Some(&seeds))?;
         relay.routed = relay
             .routed
             .checked_add(amount)

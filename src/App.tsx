@@ -82,6 +82,7 @@ function Ledger({ run }: { run: Run }) {
     ['Pledged NO', run.amounts.pledged],
     ['Redeemed', run.amounts.redeemed],
     ['Creator fees', run.amounts.fees],
+    ['Funded', run.amounts.funded],
     [run.path === 'recovery' ? 'Paid to backup' : 'Returned to sponsor', run.path === 'recovery' ? run.amounts.paid : run.amounts.returned],
   ];
 

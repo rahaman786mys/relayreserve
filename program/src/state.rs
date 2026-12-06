@@ -2,9 +2,10 @@ use borsh::{BorshDeserialize, BorshSerialize};
 use solana_program::{account_info::AccountInfo, program_error::ProgramError, pubkey::Pubkey};
 
 pub const TAG: [u8; 8] = *b"RELAY001";
-pub const SPACE: usize = 266;
+pub const SPACE: usize = 275;
 pub const YES: u8 = 1;
 pub const NO: u8 = 2;
+pub const MAX_EXTENSION: i64 = 7 * 86_400;
 
 #[derive(Clone, Copy, Debug)]
 #[repr(u32)]
@@ -18,6 +19,7 @@ pub enum RelayError {
     PrimaryShipped,
     Unresolved,
     RecoveryPending,
+    AlreadyExtended,
 }
 
 impl From<RelayError> for ProgramError {
@@ -58,6 +60,8 @@ pub struct Relay {
     pub authority_bump: u8,
     pub redeemed: u64,
     pub routed: u64,
+    pub funded: u64,
+    pub extended: bool,
 }
 
 impl Relay {
@@ -99,6 +103,8 @@ impl Relay {
             authority_bump,
             redeemed: 0,
             routed: 0,
+            funded: 0,
+            extended: false,
         })
     }
 
@@ -176,6 +182,42 @@ impl Relay {
             _ => Err(RelayError::Unresolved.into()),
         }
     }
+
+    pub fn fund(&mut self, now: i64, amount: u64) -> Result<(), ProgramError> {
+        if amount == 0 {
+            return Err(RelayError::InvalidTerms.into());
+        }
+        if now >= self.primary_deadline {
+            return Err(RelayError::WrongWindow.into());
+        }
+        self.funded = self
+            .funded
+            .checked_add(amount)
+            .ok_or(ProgramError::ArithmeticOverflow)?;
+        Ok(())
+    }
+
+    pub fn extend(&mut self, now: i64, extension: i64) -> Result<(), ProgramError> {
+        if self.extended {
+            return Err(RelayError::AlreadyExtended.into());
+        }
+        if extension <= 0 || extension > MAX_EXTENSION {
+            return Err(RelayError::InvalidTerms.into());
+        }
+        if now >= self.primary_deadline {
+            return Err(RelayError::WrongWindow.into());
+        }
+        self.primary_deadline = self
+            .primary_deadline
+            .checked_add(extension)
+            .ok_or(ProgramError::ArithmeticOverflow)?;
+        self.recovery_deadline = self
+            .recovery_deadline
+            .checked_add(extension)
+            .ok_or(ProgramError::ArithmeticOverflow)?;
+        self.extended = true;
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -223,6 +265,26 @@ mod tests {
         relay.record(true, 600, [2; 32]).unwrap();
         assert_eq!(relay.recipient(600).unwrap(), relay.backup);
         assert_eq!(relay.recipient(701).unwrap(), relay.backup);
+    }
+
+    #[test]
+    fn funding_and_extension_are_bounded() {
+        let mut relay = relay();
+        assert!(relay.fund(500, 0).is_err());
+        assert!(relay.fund(600, 10).is_err());
+        relay.fund(500, 25).unwrap();
+        assert_eq!(relay.funded, 25);
+
+        assert!(relay.extend(500, 0).is_err());
+        assert!(relay.extend(500, MAX_EXTENSION + 1).is_err());
+        assert!(relay.extend(600, 60).is_err());
+        relay.extend(500, 60).unwrap();
+        assert!(relay.extended);
+        assert_eq!(relay.primary_deadline, 660);
+        assert_eq!(relay.recovery_deadline, 760);
+        assert_eq!(relay.extend(500, 60).unwrap_err(), ProgramError::Custom(RelayError::AlreadyExtended as u32));
+        relay.record(false, 659, [1; 32]).unwrap();
+        assert_eq!(relay.try_to_vec().unwrap().len(), SPACE);
     }
 
     #[test]

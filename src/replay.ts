@@ -1,5 +1,5 @@
 export type Path = 'recovery' | 'shipped';
-export type Phase = 'open' | 'seed' | 'trade' | 'pledge' | 'primary' | 'settle' | 'redeem' | 'recovery' | 'route';
+export type Phase = 'open' | 'seed' | 'trade' | 'pledge' | 'fund' | 'extend' | 'primary' | 'settle' | 'redeem' | 'recovery' | 'route';
 export type Step = { id: Phase; signature: string; slot: number; timestamp: number | null };
 export type Guard = { label: string; reason: string };
 export type Receipt = { digest: string; timestamp: number; artifact: string };
@@ -15,8 +15,10 @@ export type Run = {
   odds: { yesBefore: number; yesAfter: number };
   steps: Step[];
   guards: Guard[];
+  originalPrimary: number;
+  extension: number;
   receipts: { primary: Receipt | null; recovery: Receipt | null };
-  amounts: Record<'liquidity' | 'spent' | 'pledged' | 'redeemed' | 'fees' | 'paid' | 'returned', string>;
+  amounts: Record<'liquidity' | 'spent' | 'pledged' | 'redeemed' | 'funded' | 'fees' | 'paid' | 'returned', string>;
 };
 
 export type Replay = {
@@ -59,6 +61,8 @@ export function describe(run: Run, phase: Phase): { title: string; effect: strin
     case 'seed': return { title: 'Seed the pool', actor: 'Liquidity provider', effect: `The pool starts with ${amount(amounts.liquidity)} mUSDC and an even YES / NO price.` };
     case 'trade': return { title: 'Buy NO shares', actor: 'Sponsor', effect: `The sponsor trades ${amount(amounts.spent)} mUSDC for ${amount(amounts.pledged)} NO shares. The implied YES price moves from ${percent(run.odds.yesBefore)} to ${percent(run.odds.yesAfter)}.` };
     case 'pledge': return { title: 'Pledge the NO position', actor: 'Sponsor', effect: `Transfer ${amount(amounts.pledged)} NO shares to the reserve. The sponsor gives up custody; only the program can redeem or route them.` };
+    case 'fund': return { title: 'Top up the bounty', actor: 'Sponsor', effect: `The sponsor adds ${amount(amounts.funded)} mUSDC to the reserve. The payout can exceed what the NO position redeems for.` };
+    case 'extend': return { title: 'Extend the deadline', actor: 'Sponsor + reviewer', effect: missed ? `Both sign a ${run.extension / 60}-minute extension. The primary gets more time to attest before the miss becomes final.` : `Both sign a ${run.extension / 60}-minute extension. The receipt below lands after the original deadline (${utc(run.originalPrimary)}) but inside the new window.` };
     case 'primary': return { title: 'Approve the primary release', actor: 'Primary + reviewer', effect: 'Both sign a release digest after trading closes and before the primary deadline.' };
     case 'settle': return { title: missed ? 'Settle NO at the deadline' : 'Settle YES at the deadline', actor: 'Permissionless keeper', effect: missed ? 'No reviewer-approved receipt was recorded in the primary window. The program settles the linked pm-AMM market to NO.' : 'The program finds a reviewer-approved receipt recorded in the primary window and settles the linked pm-AMM market to YES.' };
     case 'redeem': return { title: 'Redeem the pledged position', actor: 'Permissionless keeper', effect: missed ? `pm-AMM burns the pledged shares and credits ${amount(amounts.redeemed)} mUSDC. The bounty is held until the backup's work is approved.` : `The losing NO shares are burned. They redeem for zero; the ${amount(amounts.fees)} mUSDC creator fee stays in the reserve until it is returned.` };

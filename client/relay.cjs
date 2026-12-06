@@ -97,6 +97,17 @@ function pledgeInstructions(a, sponsor, amount) {
   ];
 }
 
+function fundInstruction(a, sponsor, amount) {
+  return instruction(a, 6, [
+    meta(sponsor, true, true), meta(a.authority), meta(ata(sponsor), true), meta(ata(a.authority), true),
+    meta(MINT), meta(TOKEN_PROGRAM_ID),
+  ], integer(amount));
+}
+
+function extendInstruction(a, sponsor, reviewer, extension) {
+  return instruction(a, 7, [meta(sponsor, false, true), meta(reviewer, false, true)], integer(extension, true));
+}
+
 function sdk(connection, signer) {
   return PmAmmClient.fromProvider(new AnchorProvider(connection, new Wallet(signer), { commitment }), PM_AMM, MINT);
 }
@@ -109,7 +120,7 @@ async function clock(connection) {
 
 async function readRelay(connection, a) {
   const account = await connection.getAccountInfo(a.state, commitment);
-  if (!account?.owner.equals(a.program) || account.data.length !== 266 || account.data.toString('utf8', 0, 8) !== 'RELAY001') {
+  if (!account?.owner.equals(a.program) || account.data.length !== 275 || account.data.toString('utf8', 0, 8) !== 'RELAY001') {
     throw new Error('Unexpected RelayReserve account.');
   }
   const b = account.data;
@@ -120,7 +131,8 @@ async function readRelay(connection, a) {
     primaryDeadline: Number(b.readBigInt64LE(152)), recoveryDeadline: Number(b.readBigInt64LE(160)),
     primaryDigest: b.toString('hex', 168, 200), backupDigest: b.toString('hex', 200, 232),
     primaryAt: Number(b.readBigInt64LE(232)), backupAt: Number(b.readBigInt64LE(240)), outcome: b[248],
-    redeemed: b.readBigUInt64LE(250), routed: b.readBigUInt64LE(258),
+    redeemed: b.readBigUInt64LE(250), routed: b.readBigUInt64LE(258), funded: b.readBigUInt64LE(266),
+    extended: b[274] === 1,
   };
 }
 
@@ -156,6 +168,7 @@ async function send(connection, payer, instructions, signers = []) {
 }
 
 module.exports = {
-  MICRO, MINT, PM_AMM, addresses, clock, marketQuote, openInstruction, pledgeInstructions,
-  readRelay, receiptInstruction, redeemInstructions, resolveInstruction, routeInstructions, sdk, send, tokenAmount,
+  MICRO, MINT, PM_AMM, addresses, clock, extendInstruction, fundInstruction, marketQuote, openInstruction,
+  pledgeInstructions, readRelay, receiptInstruction, redeemInstructions, resolveInstruction, routeInstructions,
+  sdk, send, tokenAmount,
 };

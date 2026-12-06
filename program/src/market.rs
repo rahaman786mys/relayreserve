@@ -166,7 +166,7 @@ pub fn transfer<'a>(
     mint: &AccountInfo<'a>,
     token: &AccountInfo<'a>,
     amount: u64,
-    seeds: &[&[u8]],
+    seeds: Option<&[&[u8]]>,
 ) -> Result<(), ProgramError> {
     check_program(token, &spl_token_interface::ID)?;
     let ix = transfer_checked(
@@ -179,17 +179,17 @@ pub fn transfer<'a>(
         amount,
         6,
     )?;
-    invoke_signed(
-        &ix,
-        &[
-            source.clone(),
-            mint.clone(),
-            destination.clone(),
-            authority.clone(),
-            token.clone(),
-        ],
-        &[seeds],
-    )
+    let accounts = [
+        source.clone(),
+        mint.clone(),
+        destination.clone(),
+        authority.clone(),
+        token.clone(),
+    ];
+    match seeds {
+        Some(seeds) => invoke_signed(&ix, &accounts, &[seeds]),
+        None => invoke(&ix, &accounts),
+    }
 }
 
 pub fn refund_rent<'a>(

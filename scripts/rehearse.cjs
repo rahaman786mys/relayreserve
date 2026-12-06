@@ -4,8 +4,9 @@ const { mkdir, readFile, rename, writeFile } = require('node:fs/promises');
 const { dirname, resolve } = require('node:path');
 const { Connection, Keypair, LAMPORTS_PER_SOL } = require('@solana/web3.js');
 const {
-  MICRO, MINT, PM_AMM, addresses, clock, marketQuote, openInstruction, pledgeInstructions,
-  readRelay, receiptInstruction, redeemInstructions, resolveInstruction, routeInstructions, sdk, send, tokenAmount,
+  MICRO, MINT, PM_AMM, addresses, clock, extendInstruction, fundInstruction, marketQuote, openInstruction,
+  pledgeInstructions, readRelay, receiptInstruction, redeemInstructions, resolveInstruction, routeInstructions,
+  sdk, send, tokenAmount,
 } = require('../client/relay.cjs');
 
 const ROOT = resolve(__dirname, '..');
@@ -108,7 +109,32 @@ async function openAndTrade(connection, program, wallets, title, add) {
   assert.equal(await tokenAmount(connection, a.authority, a.no), pledged);
   const fees = await tokenAmount(connection, a.authority);
   assert.equal(fees, BigInt(SPEND / 100), 'A 1% creator fee must flow into this reserve.');
-  return { a, deadlines, pledged, fees, guards: [], odds: { yesBefore: before.impliedYes, yesAfter: after.impliedYes } };
+
+  const guardLog = { guards: [] };
+  const funded = BigInt(5 * MICRO);
+  const reserveBefore = await tokenAmount(connection, a.authority);
+  await add('fund', send(connection, sponsor, [fundInstruction(a, sponsor.publicKey, funded)]));
+  assert.equal((await readRelay(connection, a)).funded, funded);
+  assert.equal(await tokenAmount(connection, a.authority), reserveBefore + funded);
+
+  const originalPrimary = deadlines.primaryDeadline;
+  const extension = 120;
+  await add('extend', send(connection, sponsor,
+    [extendInstruction(a, sponsor.publicKey, reviewer.publicKey, extension)], [reviewer]));
+  const extended = await readRelay(connection, a);
+  assert.ok(extended.extended);
+  assert.equal(extended.primaryDeadline, originalPrimary + extension);
+  assert.equal(extended.recoveryDeadline, deadlines.recoveryDeadline + extension);
+  deadlines.primaryDeadline += extension;
+  deadlines.recoveryDeadline += extension;
+  await expectRelayError(() => send(connection, sponsor,
+    [extendInstruction(a, sponsor.publicKey, reviewer.publicKey, extension)], [reviewer]),
+  'AlreadyExtended', guardLog, 'extend the same market twice');
+
+  return {
+    a, deadlines, originalPrimary, extension, pledged, fees, funded, guards: guardLog.guards,
+    odds: { yesBefore: before.impliedYes, yesAfter: after.impliedYes },
+  };
 }
 
 async function primaryDecision(validator, wallets, run, shipped, add) {
@@ -126,10 +152,12 @@ async function primaryDecision(validator, wallets, run, shipped, add) {
     await expectRelayError(() => record(reviewer), 'WrongWindow', run, 'primary receipt before trading closes');
     await advance(validator, deadlines.tradeClose + 2, deadlines.primaryDeadline);
     await expectRelayError(() => record(sponsor), 'WrongSigner', run, 'primary receipt signed by the sponsor');
+    await advance(validator, run.originalPrimary + 2, deadlines.primaryDeadline);
     await add('primary', record(reviewer));
     const relay = await readRelay(connection, a);
     assert.equal(relay.primaryDigest, digest.toString('hex'));
-    assert.ok(relay.primaryAt >= deadlines.tradeClose && relay.primaryAt < deadlines.primaryDeadline);
+    assert.ok(relay.primaryAt >= run.originalPrimary && relay.primaryAt < deadlines.primaryDeadline,
+      'The receipt lands after the original deadline and inside the extension.');
   }
 
   await advance(validator, deadlines.primaryDeadline + 2, deadlines.recoveryDeadline);
@@ -160,7 +188,7 @@ async function approveRecovery(connection, wallets, run, add) {
 }
 
 async function settleReserve(connection, wallets, run, shipped, add) {
-  const { a, pledged, fees } = run;
+  const { a, pledged, fees, funded } = run;
   const { keeper, sponsor, backup } = wallets;
   const credit = shipped ? 0n : pledged;
   const recipient = shipped ? sponsor : backup;
@@ -168,11 +196,11 @@ async function settleReserve(connection, wallets, run, shipped, add) {
   const redeem = () => send(connection, keeper, redeemInstructions(a, keeper.publicKey, sponsor.publicKey));
   await add('redeem', redeem());
   assert.equal((await readRelay(connection, a)).redeemed, credit);
-  assert.equal(await tokenAmount(connection, a.authority), credit + fees);
+  assert.equal(await tokenAmount(connection, a.authority), credit + fees + funded);
   assert.equal(await tokenAmount(connection, a.authority, a.no), 0n);
 
   const receipt = shipped ? null : await approveRecovery(connection, wallets, run, add);
-  const payout = credit + fees;
+  const payout = credit + fees + funded;
   const before = await tokenAmount(connection, recipient.publicKey);
   const otherBefore = await tokenAmount(connection, other.publicKey);
   const route = (owner) => send(connection, keeper, routeInstructions(a, keeper.publicKey, owner));
@@ -202,12 +230,13 @@ async function rehearse(validator, program, wallets, shipped) {
   return {
     path, title, market: run.a.market.toBase58(), state: run.a.state.toBase58(),
     authority: run.a.authority.toBase58(), deadlines: run.deadlines, odds: run.odds, steps,
-    guards: run.guards,
+    guards: run.guards, originalPrimary: run.originalPrimary, extension: run.extension,
     roles: Object.fromEntries(Object.entries(wallets).map(([role, wallet]) => [role, wallet.publicKey.toBase58()])),
     receipts: { primary, recovery: receipt },
     amounts: {
       liquidity: String(LIQUIDITY * MICRO), spent: String(SPEND), pledged: String(run.pledged),
-      redeemed: String(redeemed), fees: String(run.fees), paid: String(paid), returned: String(returned),
+      redeemed: String(redeemed), funded: String(run.funded), fees: String(run.fees), paid: String(paid),
+      returned: String(returned),
     },
   };
 }
