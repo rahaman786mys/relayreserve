@@ -29,6 +29,7 @@ The reviewer is trusted to check the work behind a digest and can refuse to appr
 ![RelayReserve replay board](docs/replay.png)
 
 - **Replay (no wallet):** the Vite board in `src/` reads `public/rehearsal.json` and presents the confirmed transactions of both outcomes, with the reserve balance moving step by step.
+- **Video:** a [screen recording of the replay board](https://github.com/rahaman786mys/relayreserve/releases/tag/demo-replay) stepping through both outcomes.
 - **Evidence:** `public/rehearsal.json` is generated only after every assertion in `scripts/rehearse.cjs` passes. It records both runs, the signatures, slots, block times, release artifacts and digests, signer roles, odds before and after the trade, the exact amounts, and every rejected attempt with its program error.
 - **Cluster:** both runs were executed on a local Surfpool fork of Solana devnet against the real deployed pm-AMM program and mock USDC mint. Nothing here touches mainnet or real funds.
 
