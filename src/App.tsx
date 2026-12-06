@@ -97,6 +97,28 @@ function Mechanism() {
   );
 }
 
+function ScrollProgress() {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+  return <span className="scroll-progress" style={{ width: `${progress}%` }} aria-hidden="true" />;
+}
+
 function Ticker() {
   const terms = ['OPEN', 'TRADE', 'PLEDGE', 'FUND', 'EXTEND', 'ATTEST', 'SETTLE', 'REDEEM', 'ROUTE'];
   return (
@@ -448,6 +470,7 @@ export function App() {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
+        <ScrollProgress />
         <div className="wrap header-inner">
           <a className="brand" href="#top"><img src={`${import.meta.env.BASE_URL}relay.svg`} width="34" height="34" alt="" />RelayReserve</a>
           <nav aria-label="Site"><a href="#how">How</a><a href="#replay">Replay</a><a href="#rules">Rules</a><a href={sourceUrl}>Source <span aria-hidden="true">↗</span></a></nav>

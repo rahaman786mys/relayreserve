@@ -117,7 +117,16 @@ a {
   right: 0;
   left: 0;
   height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.scroll-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
   background: linear-gradient(90deg, var(--sol-purple), var(--sol-mint));
+  transition: width 0.1s linear;
 }
 
 .header-inner {
