@@ -56,12 +56,13 @@ async function advance(validator, timestamp, before) {
   assert.ok(now >= timestamp && now < before, `Expected time in [${timestamp}, ${before}); got ${now}.`);
 }
 
-async function expectRelayError(action, reason) {
+async function expectRelayError(action, reason, run, label) {
   await assert.rejects(action, (error) => {
     assert.ok(error.logs?.some((line) => line.includes(`RelayReserve: ${reason}`)),
       `Expected ${reason}; got ${error.message}\n${error.logs?.join('\n') ?? ''}`);
     return true;
   });
+  run.guards.push({ label, reason });
 }
 
 function recordSteps(connection) {
@@ -107,22 +108,24 @@ async function openAndTrade(connection, program, wallets, title, add) {
   assert.equal(await tokenAmount(connection, a.authority, a.no), pledged);
   const fees = await tokenAmount(connection, a.authority);
   assert.equal(fees, BigInt(SPEND / 100), 'A 1% creator fee must flow into this reserve.');
-  return { a, deadlines, pledged, fees, odds: { yesBefore: before.impliedYes, yesAfter: after.impliedYes } };
+  return { a, deadlines, pledged, fees, guards: [], odds: { yesBefore: before.impliedYes, yesAfter: after.impliedYes } };
 }
 
 async function primaryDecision(validator, wallets, run, shipped, add) {
   const { connection } = validator;
   const { a, deadlines } = run;
   const { primary, reviewer, sponsor, keeper } = wallets;
-  const digest = sha256('Fieldnote SDK v2.4: primary release, rehearsal artifact');
+  const artifact = 'Fieldnote SDK v2.4: primary release, rehearsal artifact';
+  const digest = sha256(artifact);
   const record = (signer) => send(connection, keeper,
     [receiptInstruction(a, false, primary.publicKey, signer.publicKey, digest)], [primary, signer]);
 
-  await expectRelayError(() => send(connection, keeper, [resolveInstruction(a)]), 'WrongWindow');
+  await expectRelayError(() => send(connection, keeper, [resolveInstruction(a)]), 'WrongWindow', run,
+    'resolve before the primary deadline');
   if (shipped) {
-    await expectRelayError(() => record(reviewer), 'WrongWindow');
+    await expectRelayError(() => record(reviewer), 'WrongWindow', run, 'primary receipt before trading closes');
     await advance(validator, deadlines.tradeClose + 2, deadlines.primaryDeadline);
-    await expectRelayError(() => record(sponsor), 'WrongSigner');
+    await expectRelayError(() => record(sponsor), 'WrongSigner', run, 'primary receipt signed by the sponsor');
     await add('primary', record(reviewer));
     const relay = await readRelay(connection, a);
     assert.equal(relay.primaryDigest, digest.toString('hex'));
@@ -130,29 +133,30 @@ async function primaryDecision(validator, wallets, run, shipped, add) {
   }
 
   await advance(validator, deadlines.primaryDeadline + 2, deadlines.recoveryDeadline);
-  if (!shipped) await expectRelayError(() => record(reviewer), 'WrongWindow');
+  if (!shipped) await expectRelayError(() => record(reviewer), 'WrongWindow', run, 'recovery receipt before the primary deadline');
   await add('settle', send(connection, keeper, [resolveInstruction(a)]));
   const outcome = shipped ? 1 : 2;
   const market = await sdk(connection, keeper).fetchMarket(a.market);
   const relay = await readRelay(connection, a);
   assert.equal(relay.outcome, outcome);
   assert.ok(market.resolved && market.winningSide === outcome, 'Relay and pm-AMM must agree on the outcome.');
-  return shipped ? { digest: relay.primaryDigest, timestamp: relay.primaryAt } : null;
+  return shipped ? { digest: relay.primaryDigest, timestamp: relay.primaryAt, artifact } : null;
 }
 
 async function approveRecovery(connection, wallets, run, add) {
   const { a, deadlines } = run;
   const { keeper, backup, reviewer } = wallets;
-  const digest = sha256('Fieldnote SDK v2.4: backup release, rehearsal artifact');
+  const artifact = 'Fieldnote SDK v2.4: backup release, rehearsal artifact';
+  const digest = sha256(artifact);
   const pay = () => send(connection, keeper, routeInstructions(a, keeper.publicKey, backup.publicKey));
-  await expectRelayError(pay, 'RecoveryPending');
+  await expectRelayError(pay, 'RecoveryPending', run, 'route before the recovery is approved');
   assert.equal(await tokenAmount(connection, backup.publicKey), 0n);
   await add('recovery', send(connection, keeper,
     [receiptInstruction(a, true, backup.publicKey, reviewer.publicKey, digest)], [backup, reviewer]));
   const relay = await readRelay(connection, a);
   assert.equal(relay.backupDigest, digest.toString('hex'));
   assert.ok(relay.backupAt >= deadlines.primaryDeadline && relay.backupAt < deadlines.recoveryDeadline);
-  return { digest: relay.backupDigest, timestamp: relay.backupAt };
+  return { digest: relay.backupDigest, timestamp: relay.backupAt, artifact };
 }
 
 async function settleReserve(connection, wallets, run, shipped, add) {
@@ -172,7 +176,7 @@ async function settleReserve(connection, wallets, run, shipped, add) {
   const before = await tokenAmount(connection, recipient.publicKey);
   const otherBefore = await tokenAmount(connection, other.publicKey);
   const route = (owner) => send(connection, keeper, routeInstructions(a, keeper.publicKey, owner));
-  await expectRelayError(() => route(other.publicKey), 'WrongAccount');
+  await expectRelayError(() => route(other.publicKey), 'WrongAccount', run, 'route to an account that is not the recipient');
   await add('route', route(recipient.publicKey));
   assert.equal(await tokenAmount(connection, recipient.publicKey), before + payout);
   assert.equal(await tokenAmount(connection, other.publicKey), otherBefore);
@@ -198,6 +202,7 @@ async function rehearse(validator, program, wallets, shipped) {
   return {
     path, title, market: run.a.market.toBase58(), state: run.a.state.toBase58(),
     authority: run.a.authority.toBase58(), deadlines: run.deadlines, odds: run.odds, steps,
+    guards: run.guards,
     roles: Object.fromEntries(Object.entries(wallets).map(([role, wallet]) => [role, wallet.publicKey.toBase58()])),
     receipts: { primary, recovery: receipt },
     amounts: {

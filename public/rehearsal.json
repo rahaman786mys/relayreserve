@@ -2,8 +2,8 @@
   "schema": 1,
   "cluster": "Surfpool devnet fork",
   "version": "1.9.0",
-  "capturedAt": "2026-12-06T21:30:24.090Z",
-  "program": "AWcibAstAonKByoAv4oogK85QmZ6c58Q3ZXpXdvAdMEx",
+  "capturedAt": "2026-12-06T21:55:37.085Z",
+  "program": "4nuvBAEBjCDjmYd9nvdNAN9m9MkHZ5bgBY6HarURkTG8",
   "marketProgram": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
   "mockUsdc": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
   "binaryHash": "e2be9009c8b8698d2de71d8fd446a357df42058e2a9f4ed7af06f808b625f378",
@@ -11,13 +11,13 @@
     {
       "path": "recovery",
       "title": "Fieldnote SDK v2.4",
-      "market": "41RxvEJQ6XqVfqnWHHrwmGeQxftykrYc7zTJgDbAAYiV",
-      "state": "EJnDmNbh16gJJe5buC83KEBmnVADPXwyvT8At7MS2i61",
-      "authority": "9jx5jwQqSwGac4ZnKGkFPHRX6KW1Q9ShqeicnpR5QHKU",
+      "market": "49j18KfS9uow4cLanABK7ZsyLmAv2GmEzykh7PP66Qc2",
+      "state": "54eovTDiRNRQsVtQi9s6HPDJkD2faV5VhdEKYBH6NWcw",
+      "authority": "5BsZ5f88ctkbabgQWgaZxRkq9X1USV97FxukbeFWEHq4",
       "deadlines": {
-        "tradeClose": 1796593024,
-        "primaryDeadline": 1796593144,
-        "recoveryDeadline": 1796593384
+        "tradeClose": 1796595612,
+        "primaryDeadline": 1796595732,
+        "recoveryDeadline": 1796595972
       },
       "odds": {
         "yesBefore": 0.5000000010006073,
@@ -26,66 +26,85 @@
       "steps": [
         {
           "id": "open",
-          "signature": "4G3b8y6wCvxGAmu2xaNX3r7bsFTg4eSwEPSd6Dr3XTcVbUpkYs1orjEq7McesHnfcn4URuj1bBmeTe9vWbRWSgbT",
-          "slot": 530237218,
-          "timestamp": 1796592605
+          "signature": "5fKdH8P2VfA6BVG9PM6F6dKZuivEhstA15SpvRm5QBGJ44NsXtVM5jXdaZM3D6ohrasSiUhTwRbe5jA3bmK8Ui2d",
+          "slot": 530239805,
+          "timestamp": 1796595193
         },
         {
           "id": "seed",
-          "signature": "59Y7Aq2NaERwdfaT4yn8cK4xP8hZNDzmRHRYS4HsmZVp1Ra8Jt38s38XVRY9TqLD47YnwfTdzWidzofq2iLsT4ty",
-          "slot": 530237219,
-          "timestamp": 1796592606
+          "signature": "2qmiN5EbKg5NrSTDUZ6mmx788ty4x9iXfVo5hEgPDRENTB5G6SVTnRmYqZCAJfyhD2g9m1Zm47Mc3CreaRHTfrTu",
+          "slot": 530239806,
+          "timestamp": 1796595194
         },
         {
           "id": "trade",
-          "signature": "3QyozXu6ptHu3CeXxDh1y27kjnn4ZPXTf6LBcsU5sDHTA5MPdKkfUvVm2FgeM22cQny4ydNtm4BTeLKy69ASiMzv",
-          "slot": 530237220,
-          "timestamp": 1796592607
+          "signature": "5m1mYUG4MUob1uNLmjJR3Uoie66bNgVmi4edTuZ3BfFUhXX11ftnZDexznTVQYVr7YGGLEqf4GMjXa4AGAvvPzLG",
+          "slot": 530239807,
+          "timestamp": 1796595195
         },
         {
           "id": "pledge",
-          "signature": "Ejccu6tPJMY1TwS4GLXWYjAVJMvHCa1H8D9qHfyWyX8pzhVs8hrZgjDp4UrhXXdjpz9pVfDwcCTJMqwEMeKgg8e",
-          "slot": 530237221,
-          "timestamp": 1796592608
+          "signature": "3LBnrVXraF8wpUc3Njpw8FN6c3HDJVB2L1WyLhDC1mQhuF8zafHKfRmRXVBoQTshxHA18ocu5XnHwAV8rbMNCrCa",
+          "slot": 530239808,
+          "timestamp": 1796595196
         },
         {
           "id": "settle",
-          "signature": "2s52pGTn2M2ztdL1YFsrt8pBU5huQMsttuhTLoFHGVvKsNYMfh2dDojvsTrKtbCAmNrUfeU1EWHLrjEAbyzvDDxJ",
-          "slot": 530237759,
-          "timestamp": 1796593147
+          "signature": "3AF1gfL5L3Lwad9CrxoHL43hvCcfPaxNMFPg1Td19JCBt4CU9n9aZ6hwpfvZ4ntGShoYHWinUanyA81ExegSChm9",
+          "slot": 530240347,
+          "timestamp": 1796595735
         },
         {
           "id": "redeem",
-          "signature": "6LumJX5iJ1ADCcp573kXrjBaDdqZwP345ciYdzai49ikUkHVx2cxDaH1zGQ1WB5qh1dPcPGNkywjxN92UnmqK4y",
-          "slot": 530237760,
-          "timestamp": 1796593148
+          "signature": "28jmsYnjWC4KbbdEarE3YaVpPWyzaa64eyFtZT1QoktVwMxbrUbvQnUR9MiTUSv74Lmu2sJWMRradvTuXptJD8oD",
+          "slot": 530240348,
+          "timestamp": 1796595736
         },
         {
           "id": "recovery",
-          "signature": "3zntjc2kyNPm7CmUzKhhMC9tyfd6BpgmWgmrAxkiHubfUzikhGHwHL6TebmCdyp6xmt9rkzC1UFBJKDzmLSK2ZDg",
-          "slot": 530237761,
-          "timestamp": 1796593149
+          "signature": "LigNh9D2uuJn5xGoAMdkcsx88VR3kYsU8kpjzT9izjiRLtXnycB7eziJheDU8rbC5Z25ryX8zjvzAiDKxZBC7K8",
+          "slot": 530240349,
+          "timestamp": 1796595737
         },
         {
           "id": "route",
-          "signature": "3HTHLT29g8wKe77cnWd2MxqyLzHuqpsp4v21fRiaEaEzX4LGyDBuYzyqz5Y8zRCVCACoh34sQdciHwWhk2z7ytQh",
-          "slot": 530237762,
-          "timestamp": 1796593150
+          "signature": "5XfWoUyGDbwbUAUmkeGmcS5nhLRAoQMUqpyYmp6ZShNBVsTzjozFXa6cFb5bqyfXqUGGK8frp1qY8q2GVUsaoDTv",
+          "slot": 530240350,
+          "timestamp": 1796595738
+        }
+      ],
+      "guards": [
+        {
+          "label": "resolve before the primary deadline",
+          "reason": "WrongWindow"
+        },
+        {
+          "label": "recovery receipt before the primary deadline",
+          "reason": "WrongWindow"
+        },
+        {
+          "label": "route before the recovery is approved",
+          "reason": "RecoveryPending"
+        },
+        {
+          "label": "route to an account that is not the recipient",
+          "reason": "WrongAccount"
         }
       ],
       "roles": {
-        "sponsor": "7vqkKye4aEBzkHLVapD2hui1RHV7igmS2An1u8ksdyP3",
-        "primary": "E4gase3xsrjgaDNtCxKgmqxsZwozyJ8zQAmz6aYmyHat",
-        "reviewer": "36uotAJdYJMKvXxaA5xxAL5rYYihxcWkKDGx1ZFmA8Z3",
-        "backup": "6paSgXP3ExnFG8MRCHRLaniRc63vvpigeFzF6Qnyy77U",
-        "maker": "HhPBbPT34cvzxFoE3sufHHnBzMZEfq8brUvBVpuLnEXu",
-        "keeper": "HJu3KVTbo9Rso86jHSnLur5HX26McuiXUUs1Mt3wYrBo"
+        "sponsor": "EtMaEemohwjd7c5kY3dhcXCVj8ynVjTPWXJn94Sgfpbw",
+        "primary": "3DaxNPNbmLiD944sqytKSogKTuBKsLaPSJJdDyx2Vz5q",
+        "reviewer": "6FWboFoHnyfzWNdRDhSYZqKAXidjFvfdJszGMY1ueWqe",
+        "backup": "BRD3rMXQocc1QQHfNyDJa6pyw7EyeHRgkVd4ztnAzEpH",
+        "maker": "8231dp4vcmVCXg8yz4gHR6nMYWktbTD5syo7qvFxgBw9",
+        "keeper": "H2Vfk6xyzD2atQLcbFMntbcVtCm5NLiwT8yKCtUsGK7s"
       },
       "receipts": {
         "primary": null,
         "recovery": {
           "digest": "bc16cece66df5cc7fd58b5f858010ca1c17ebf0be493d851d90f2fd852863639",
-          "timestamp": 1796593148
+          "timestamp": 1796595736,
+          "artifact": "Fieldnote SDK v2.4: backup release, rehearsal artifact"
         }
       },
       "amounts": {
@@ -101,13 +120,13 @@
     {
       "path": "shipped",
       "title": "Fieldnote SDK v2.4",
-      "market": "6zJSViiA1fqXh26sr3gKLuz3oXqWLW36Xav3uqtBNbua",
-      "state": "86zZo9E3JfMbSrV1HSWnqxGPaUJMprkYVjhFZXDrPvLc",
-      "authority": "DLTi17pJJfQKg2awvYYGNmv1UKueUGWWxscmMXgKh3uR",
+      "market": "4ZSZJLQRBABaZCoqz22AJpCLwN9CHEXmW6XXd8PgXoYV",
+      "state": "HyX8prKXrj4fBziiCnmG4671pJmVuy5LRhC7pdMZFHkp",
+      "authority": "EhCSf8WFueX54LcPM32DFH26W43bB9PQJoehL4y7kM35",
       "deadlines": {
-        "tradeClose": 1796593572,
-        "primaryDeadline": 1796593692,
-        "recoveryDeadline": 1796593932
+        "tradeClose": 1796596160,
+        "primaryDeadline": 1796596280,
+        "recoveryDeadline": 1796596520
       },
       "odds": {
         "yesBefore": 0.5000000010006073,
@@ -116,65 +135,84 @@
       "steps": [
         {
           "id": "open",
-          "signature": "2PEpGsHB9eecWP7XeJPJktKHJpSjrXuH19xmLuNaPJx9G2Fzf9pxsGkgdf4qk88dttmtau9GaSHWyLvCFEHHvGe8",
-          "slot": 530237765,
-          "timestamp": 1796593153
+          "signature": "3W92pNcC9nntBqmNF3Qh2hdbUWtBQhQJLXGmZNDNp7xo2q9AJFgdXb3Kjo953Kh4vAco1u5KZJsM6FMRzP9j7NLr",
+          "slot": 530240353,
+          "timestamp": 1796595741
         },
         {
           "id": "seed",
-          "signature": "4sieUWx97ccd6NdH3hufkErXgRh8z9Z7wYZPXrC2W9MKm7UbPhwdW84SWDJ3fs9CFkPeMxm6jaHpSbpQ5MjiWABo",
-          "slot": 530237766,
-          "timestamp": 1796593154
+          "signature": "46U71ALejj6Gds6XCmo2ca66x5XiBpLR9CWJQ2Hh28c6WbAJFDYUcB73WUxSY8nwAGyV3s86viU4nnhT3WVvc7HC",
+          "slot": 530240354,
+          "timestamp": 1796595742
         },
         {
           "id": "trade",
-          "signature": "4ZqhriM4ZK7v7rEnyK4aYKqfVzDq35pTt7vCTGJg5eME6yWiDpamABnnFQAYTYdB36YA3wSF7YPDoBH8kMw7X3LV",
-          "slot": 530237767,
-          "timestamp": 1796593155
+          "signature": "2gDLDpqZmpRYmvh254Htf1LSrQjotmNqZseXD9U2m29zFKr8weooCuHZESjDu557NnE5hSLCKSjzMnZrxeanAmdS",
+          "slot": 530240355,
+          "timestamp": 1796595743
         },
         {
           "id": "pledge",
-          "signature": "5LrCAmKWzLNEw2Mh81DySsdVXAb6YgKUo5e2rsH9vvxhmMPveuqVejG5VxLeD5znyZsH4aunoHUZDLsHySSVB1M",
-          "slot": 530237768,
-          "timestamp": 1796593156
+          "signature": "2tUezd58cRvy6sZpoESEYiZzoKsgA8x5kPGmGg2bnLyKkKYtGpyuwR6r1AWomecjDw7eazaNYb55f7VPHCCc1Zy8",
+          "slot": 530240356,
+          "timestamp": 1796595744
         },
         {
           "id": "primary",
-          "signature": "4oRpYDhMY1v6ZKMNNjvwbViP3czCKfsEH151xJSUaPcWjdCc9uMjQE8LaqoC8vEpANDTzmwsTiLsu6rdQzrHTX2c",
-          "slot": 530238187,
-          "timestamp": 1796593575
+          "signature": "ziqLpuTJd9R9pz3iBDWMU6EhR5wX5x4C9yU4ximzoi1ACqw1PmEhkCz8dtMXmnGzjiR4XxUgQjKDVqh6EFAbPVr",
+          "slot": 530240775,
+          "timestamp": 1796596163
         },
         {
           "id": "settle",
-          "signature": "3yJGWv3TrCmc21aMomfyqwKvGTMBHGJKXNyDJXptUECzFGqZzkVFEDKHzx6fwqfJktyDrRhoVkMNCffnJSHyaE8y",
-          "slot": 530238307,
-          "timestamp": 1796593695
+          "signature": "61uniJJWj8io6Bb1qeirtPFGLvaMrzvLTP682szZy2tpDBFWwydLQXBJRa4dVeQp19dKswTvT9CFfKNhYj2KdeR9",
+          "slot": 530240895,
+          "timestamp": 1796596283
         },
         {
           "id": "redeem",
-          "signature": "45RESKZ5XWFJ3ddudo1UZbbjtWsSjTf6gVHAX4WKB2X5BGNeESb2s7Bye4mhBw6cVv9K6HraaNZZn7xQ7e1UG8DE",
-          "slot": 530238308,
-          "timestamp": 1796593696
+          "signature": "2E6wuY9D7vPo7zzzfgGhopLWiBZRLGmKnR9zSSpu7wKD9EG2dZoP7pMRpBbCRCrc4aV5AyA6MZstnEyMRtT4P5uQ",
+          "slot": 530240896,
+          "timestamp": 1796596284
         },
         {
           "id": "route",
-          "signature": "s5Tun3D2z4oTM8zY6uRvMhGjCzSiKaoxwwJGSiFj4LnYdg1Nzt1GothFm6uWhkj4bJHV5DuuFR82dSBdNYuAHGa",
-          "slot": 530238309,
-          "timestamp": 1796593697
+          "signature": "4SGagaLSPTfxKcqnJsoiYz2SPamMV3PyzgEPFb8PFARCe9Cf897koKBYhnTXrGNN7vtGmfnY591CFHHQVqxEHcBi",
+          "slot": 530240897,
+          "timestamp": 1796596285
+        }
+      ],
+      "guards": [
+        {
+          "label": "resolve before the primary deadline",
+          "reason": "WrongWindow"
+        },
+        {
+          "label": "primary receipt before trading closes",
+          "reason": "WrongWindow"
+        },
+        {
+          "label": "primary receipt signed by the sponsor",
+          "reason": "WrongSigner"
+        },
+        {
+          "label": "route to an account that is not the recipient",
+          "reason": "WrongAccount"
         }
       ],
       "roles": {
-        "sponsor": "7vqkKye4aEBzkHLVapD2hui1RHV7igmS2An1u8ksdyP3",
-        "primary": "E4gase3xsrjgaDNtCxKgmqxsZwozyJ8zQAmz6aYmyHat",
-        "reviewer": "36uotAJdYJMKvXxaA5xxAL5rYYihxcWkKDGx1ZFmA8Z3",
-        "backup": "AK3cpatVYXYD3HaSC9reecjUec8xfcELmDwBwd8mpZ3A",
-        "maker": "HhPBbPT34cvzxFoE3sufHHnBzMZEfq8brUvBVpuLnEXu",
-        "keeper": "HJu3KVTbo9Rso86jHSnLur5HX26McuiXUUs1Mt3wYrBo"
+        "sponsor": "EtMaEemohwjd7c5kY3dhcXCVj8ynVjTPWXJn94Sgfpbw",
+        "primary": "3DaxNPNbmLiD944sqytKSogKTuBKsLaPSJJdDyx2Vz5q",
+        "reviewer": "6FWboFoHnyfzWNdRDhSYZqKAXidjFvfdJszGMY1ueWqe",
+        "backup": "6mSpedMFKEjZAaPgSoaGt327zCf7C7c8aq8uvzPpd6tg",
+        "maker": "8231dp4vcmVCXg8yz4gHR6nMYWktbTD5syo7qvFxgBw9",
+        "keeper": "H2Vfk6xyzD2atQLcbFMntbcVtCm5NLiwT8yKCtUsGK7s"
       },
       "receipts": {
         "primary": {
           "digest": "2de5f5cec2596adfbd28d41db0519eff8089244aa48d0f7b379520c3ec0570c2",
-          "timestamp": 1796593574
+          "timestamp": 1796596162,
+          "artifact": "Fieldnote SDK v2.4: primary release, rehearsal artifact"
         },
         "recovery": null
       },

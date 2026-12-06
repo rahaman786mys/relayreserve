@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react';
-import { amount, describe, percent, replayUrl, utc } from './replay';
+import { amount, date, describe, percent, replayUrl, utc } from './replay';
 import type { Path, Phase, Replay, Run } from './replay';
 
 const sourceUrl = 'https://github.com/rahaman786mys/relayreserve';
 const pathLabels: Record<Path, string> = { shipped: 'Shipped on time', recovery: 'Missed the deadline' };
+const playInterval = 2200;
+
+type Selection = { path: Path; step: string | null };
+
+function initialSelection(): Selection {
+  const [path, step] = window.location.hash.slice(1).split('/');
+  return { path: path === 'shipped' ? 'shipped' : 'recovery', step: step || null };
+}
 
 function ReleaseFork({ replay, path, onSelect }: { replay: Replay; path: Path; onSelect: (path: Path) => void }) {
   const active = replay.runs.find((run) => run.path === path)!;
@@ -40,9 +48,18 @@ function ReleaseFork({ replay, path, onSelect }: { replay: Replay; path: Path; o
   );
 }
 
-function Timeline({ run, index, onChange }: { run: Run; index: number; onChange: (index: number) => void }) {
+function Timeline({ run, index, onChange, playing, onToggle }: {
+  run: Run; index: number; onChange: (index: number) => void; playing: boolean; onToggle: () => void;
+}) {
   return (
     <nav className="timeline" aria-label="Recorded transactions">
+      <div className="timeline-head">
+        <span>{run.steps.length} confirmed transactions</span>
+        <button type="button" className="play-button" aria-pressed={playing} onClick={onToggle}>
+          <span className={playing ? 'glyph pause' : 'glyph play'} aria-hidden="true" />
+          {playing ? 'Pause' : 'Play'}
+        </button>
+      </div>
       <ol>
         {run.steps.map(({ id, slot }, stepIndex) => (
           <li key={id}>
@@ -55,7 +72,46 @@ function Timeline({ run, index, onChange }: { run: Run; index: number; onChange:
           </li>
         ))}
       </ol>
+      <p className="key-hint">Arrow keys step through the replay.</p>
     </nav>
+  );
+}
+
+function Ledger({ run }: { run: Run }) {
+  const rows: Array<[string, string]> = [
+    ['Pledged NO', run.amounts.pledged],
+    ['Redeemed', run.amounts.redeemed],
+    ['Creator fees', run.amounts.fees],
+    [run.path === 'recovery' ? 'Paid to backup' : 'Returned to sponsor', run.path === 'recovery' ? run.amounts.paid : run.amounts.returned],
+  ];
+
+  return (
+    <section className="ledger" aria-label="Reserve ledger">
+      <header><strong>Reserve ledger</strong><span>mUSDC</span></header>
+      <dl>
+        {rows.map(([label, value]) => (
+          <div key={label} className={value === '0' ? 'is-zero' : undefined}>
+            <dt>{label}</dt>
+            <dd>{amount(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Guards({ run }: { run: Run }) {
+  if (!run.guards.length) return null;
+
+  return (
+    <section className="guards" aria-labelledby="guards-title">
+      <h3 id="guards-title">Rejected by the program during this run</h3>
+      <ul>
+        {run.guards.map(({ label, reason }) => (
+          <li key={label}><span>{label}</span><code>{reason}</code></li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -70,7 +126,7 @@ function ReserveFlow({ run, index }: { run: Run; index: number }) {
   const figures = [
     { label: 'Pledged', value: pledged ? amounts.pledged : null, unit: 'NO shares' },
     { label: 'Redeemed', value: redeemed ? amounts.redeemed : null, unit: 'mUSDC' },
-    { label: missed ? 'Paid to backup' : 'Returned to sponsor', value: routed ? missed ? amounts.paid : amounts.returned : null, unit: 'mUSDC' },
+    { label: missed ? 'Paid to backup' : 'Returned to sponsor', value: routed ? (missed ? amounts.paid : amounts.returned) : null, unit: 'mUSDC' },
   ];
   const status = missed ? [
     'Awaiting the pledge', 'NO shares in reserve', 'Bounty held for approval', 'Bounty available', 'Bounty paid',
@@ -126,6 +182,10 @@ function Transaction({ run, index, onChange }: { run: Run; index: number; onChan
   const { title, actor, effect } = describe(run, step.id);
   const receipt = step.id === 'primary' ? run.receipts.primary : step.id === 'recovery' ? run.receipts.recovery : null;
   const tradeIndex = run.steps.findIndex((item) => item.id === 'trade');
+  const odds = index < tradeIndex ? percent(run.odds.yesBefore)
+    : index === tradeIndex ? `${percent(run.odds.yesBefore)} → ${percent(run.odds.yesAfter)}`
+      : percent(run.odds.yesAfter);
+  const progress = ((index + 1) / run.steps.length) * 100;
 
   return (
     <section className="transaction" id="transaction" aria-labelledby="transaction-title">
@@ -133,18 +193,20 @@ function Transaction({ run, index, onChange }: { run: Run; index: number; onChan
         <p>Transaction {index + 1} of {run.steps.length}</p>
         <span className="confirmed"><span aria-hidden="true">✓</span> Confirmed on fork</span>
       </div>
+      <div className="progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
       <h3 id="transaction-title">{title}</h3>
       <p className="effect">{effect}</p>
       <ReserveFlow run={run} index={index} />
       <dl className="transaction-meta">
         <div><dt>Signed or triggered by</dt><dd>{actor}</dd></div>
-        <div><dt>Implied YES price</dt><dd>{index < tradeIndex ? percent(run.odds.yesBefore) : `${percent(run.odds.yesBefore)} → ${percent(run.odds.yesAfter)}`}</dd></div>
+        <div><dt>Implied YES price</dt><dd>{odds}</dd></div>
         <div><dt>Block time</dt><dd>{step.timestamp === null ? 'Unavailable' : utc(step.timestamp)}</dd></div>
       </dl>
       {receipt && (
         <div className="receipt">
-          <span>Release digest (SHA-256)</span><code>{receipt.digest}</code>
-          <span>Recorded at {utc(receipt.timestamp)}</span>
+          <span>Signed artifact</span><code>{receipt.artifact}</code>
+          <span>SHA-256 digest</span><code>{receipt.digest}</code>
+          <span>Recorded {utc(receipt.timestamp)}</span>
         </div>
       )}
       <Signature key={step.signature} signature={step.signature} />
@@ -159,7 +221,6 @@ function Transaction({ run, index, onChange }: { run: Run; index: number; onChan
           </button>
         </div>
       </div>
-      <p className="sr-only" role="status">{pathLabels[run.path]}. Transaction {index + 1} of {run.steps.length}: {title}.</p>
     </section>
   );
 }
@@ -171,14 +232,18 @@ function MarketTerms({ replay, run }: { replay: Replay; run: Run }) {
     ['pm-AMM market', run.market], ['RelayReserve state', run.state],
     ['Reserve authority', run.authority], ['RelayReserve program', replay.program],
   ];
+
   return (
     <details className="terms">
-      <summary><span>Market terms and signers</span><span className="terms-path">{pathLabels[run.path]}</span></summary>
+      <summary><span>Market terms and evidence</span><span className="terms-path">{pathLabels[run.path]}</span></summary>
       <div className="terms-grid">
         <dl>
           <div><dt>Trading closes</dt><dd>{utc(run.deadlines.tradeClose)}</dd></div>
           <div><dt>Primary deadline</dt><dd>{utc(run.deadlines.primaryDeadline)}</dd></div>
           <div><dt>Recovery deadline</dt><dd>{utc(run.deadlines.recoveryDeadline)}</dd></div>
+          <div><dt>Validator</dt><dd>Surfpool {replay.version}, devnet fork</dd></div>
+          <div><dt>Evidence captured</dt><dd>{date(replay.capturedAt)}</dd></div>
+          <div><dt>Program binary SHA-256</dt><dd><code>{replay.binaryHash}</code></dd></div>
         </dl>
         <dl>
           {addresses.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value}</code></dd></div>)}
@@ -205,7 +270,22 @@ function Rules() {
 export function App() {
   const [replay, setReplay] = useState<Replay | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const [selection, setSelection] = useState<{ path: Path; index: number | null }>({ path: 'recovery', index: null });
+  const [selection, setSelection] = useState<Selection>(initialSelection);
+  const [playing, setPlaying] = useState(false);
+  const run = replay?.runs.find(({ path }) => path === selection.path);
+  const index = run
+    ? Math.min(run.steps.length - 1, selection.step ? Math.max(0, run.steps.findIndex((step) => step.id === selection.step)) : run.steps.length - 1)
+    : 0;
+  const step = run?.steps[index];
+
+  function choose(path: Path, nextIndex: number) {
+    const target = replay?.runs.find((item) => item.path === path);
+    const bounded = Math.max(0, Math.min(nextIndex, (target?.steps.length ?? 1) - 1));
+    const stepId = target?.steps[bounded]?.id ?? null;
+    setPlaying(false);
+    setSelection({ path, step: stepId });
+    if (stepId) window.history.replaceState(null, '', `#${path}/${stepId}`);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -214,7 +294,7 @@ export function App() {
         const response = await fetch(replayUrl, { signal: controller.signal });
         if (!response.ok) throw new Error('Replay unavailable');
         const data = (await response.json()) as Replay;
-        if (data.schema !== 1 || !(['recovery', 'shipped'] as const).every((path) => data.runs.some((run) => run.path === path && run.steps.length))) {
+        if (data.schema !== 1 || !(['recovery', 'shipped'] as const).every((path) => data.runs.some((entry) => entry.path === path && entry.steps.length))) {
           throw new Error('Invalid replay');
         }
         setReplay(data);
@@ -226,9 +306,36 @@ export function App() {
     return () => controller.abort();
   }, []);
 
-  const run = replay?.runs.find(({ path }) => path === selection.path);
-  const index = selection.index ?? (run ? run.steps.length - 1 : 0);
-  const changeStep = (index: number) => setSelection({ path: selection.path, index });
+  useEffect(() => {
+    if (!playing || !run) return;
+    if (index >= run.steps.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const stepId = run.steps[index + 1].id;
+      setSelection({ path: run.path, step: stepId });
+      window.history.replaceState(null, '', `#${run.path}/${stepId}`);
+    }, playInterval);
+    return () => window.clearTimeout(timer);
+  }, [playing, run, index]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || !run) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.key === 'ArrowRight' && index < run.steps.length - 1) {
+        event.preventDefault();
+        choose(run.path, index + 1);
+      } else if (event.key === 'ArrowLeft' && index > 0) {
+        event.preventDefault();
+        choose(run.path, index - 1);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <>
@@ -244,23 +351,28 @@ export function App() {
           <div className="intro-copy">
             <h1 id="intro-title">Trade the deadline.<br />Fund the fallback.</h1>
             <p>A Solana prediction market for software releases. Pledge NO shares before a deadline and turn their winnings into a bounty for the backup maintainer.</p>
-            {<a className="start" href="#replay" onClick={() => changeStep(0)}>Start the replay <span aria-hidden="true">↓</span></a>}
+            <a className="start" href="#replay" onClick={() => choose(selection.path, 0)}>Start the replay <span aria-hidden="true">↓</span></a>
           </div>
-          {replay && <ReleaseFork replay={replay} path={selection.path} onSelect={(path) => setSelection({ path, index: null })} />}
+          {replay && <ReleaseFork replay={replay} path={selection.path} onSelect={(path) => choose(path, index)} />}
         </section>
         <section id="replay" className="replay" aria-labelledby="replay-title" data-path={selection.path}>
           <header className="section-heading">
             <div><h2 id="replay-title">Release replay</h2><p>{run ? pathLabels[run.path] : 'Recorded transactions'} · test mUSDC</p></div>
             {replay && <a className="evidence-link" href={replayUrl}>Evidence JSON <span aria-hidden="true">↗</span></a>}
           </header>
+          <p className="sr-only" aria-live="polite">{run && step ? `${pathLabels[run.path]}. Transaction ${index + 1} of ${run.steps.length}: ${describe(run, step.id).title}.` : ''}</p>
           {run && replay ? (
             <>
               <div className="replay-grid">
-                <Timeline run={run} index={index} onChange={changeStep} />
-                <Transaction run={run} index={index} onChange={changeStep} />
+                <div className="replay-side">
+                  <Timeline run={run} index={index} onChange={(next) => choose(run.path, next)} playing={playing} onToggle={() => setPlaying((value) => !value)} />
+                  <Ledger run={run} />
+                </div>
+                <Transaction run={run} index={index} onChange={(next) => choose(run.path, next)} />
               </div>
+              <Guards run={run} />
               <MarketTerms replay={replay} run={run} />
-              <p className="cluster-note">These signatures were confirmed on a local Surfpool fork of Solana devnet. Reproduce the runs with the <a href={sourceUrl}>source and rehearsal script</a>.</p>
+              <p className="cluster-note">These signatures were confirmed on a local Surfpool fork of Solana devnet against the deployed pm-AMM program and mock USDC. Reproduce both runs with the <a href={sourceUrl}>source and rehearsal script</a>.</p>
             </>
           ) : (
             <p className="empty" role="status">{unavailable ? 'No replay data is available. Run the rehearsal to generate the transaction record.' : 'Loading the recorded transactions…'}</p>
