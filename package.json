@@ -14,7 +14,9 @@
   },
   "dependencies": {
     "@anchor-lang/core": "1.2.2",
+    "@fontsource/barlow": "5.3.1",
     "@fontsource/barlow-semi-condensed": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.2.7",
     "@pm-amm/sdk": "0.2.0",
     "@solana/spl-token": "0.4.15",
     "@solana/web3.js": "1.99.0",

@@ -48,6 +48,55 @@ function ReleaseFork({ replay, path, onSelect }: { replay: Replay; path: Path; o
   );
 }
 
+function Mechanism() {
+  return (
+    <section className="mechanism" id="how" aria-labelledby="how-title">
+      <header className="section-heading">
+        <div>
+          <h2 id="how-title">A market with a payout valve</h2>
+          <p>Three moves turn a forecast into a funded fallback.</p>
+        </div>
+      </header>
+      <ol className="mechanism-grid">
+        <li>
+          <svg className="figure figure-price" viewBox="0 0 220 110" aria-hidden="true">
+            <path className="fig-axis" d="M14 96H206M14 96V12" />
+            <path className="fig-guide" d="M108 58V96M108 58H14" />
+            <path className="fig-curve" d="M18 30c46 0 70 12 90 28s52 30 94 34" />
+            <circle className="fig-dot" cx="108" cy="58" r="5" />
+          </svg>
+          <h3>Price the deadline</h3>
+          <p>Traders buy YES or NO on the pm-AMM curve. The price is the market's forecast of an on-time release.</p>
+        </li>
+        <li>
+          <svg className="figure figure-receipt" viewBox="0 0 220 110" aria-hidden="true">
+            <rect className="fig-receipt" x="54" y="10" width="112" height="76" rx="2" />
+            <path className="fig-receipt" d="M54 86l7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5" />
+            <path className="fig-line" d="M70 32h80M70 46h62M70 60h70" />
+            <circle className="fig-stamp" cx="152" cy="76" r="17" />
+            <path className="fig-check" d="M144 76l6 7 11-14" />
+          </svg>
+          <h3>Sign the receipt</h3>
+          <p>The maintainer and reviewer co-sign a release digest inside the window. The chain records who signed and when.</p>
+        </li>
+        <li>
+          <svg className="figure figure-fork" viewBox="0 0 220 110" aria-hidden="true">
+            <path className="fig-line" d="M14 55h52" />
+            <path className="fig-line" d="M66 55c34 0 30-30 60-30h22" />
+            <path className="fig-line fig-paid" d="M66 55c34 0 30 30 60 30h22" />
+            <circle className="fig-dot" cx="66" cy="55" r="4.5" />
+            <rect className="fig-box" x="152" y="12" width="54" height="26" rx="5" />
+            <rect className="fig-box" x="152" y="72" width="54" height="26" rx="5" />
+            <path className="fig-check" d="M163 25h14M163 85h14" />
+          </svg>
+          <h3>Fund the fallback</h3>
+          <p>On a miss, the pledged NO shares plus fees become the bounty. An approved backup receipt releases it; otherwise it returns.</p>
+        </li>
+      </ol>
+    </section>
+  );
+}
+
 function Timeline({ run, index, onChange, playing, onToggle }: {
   run: Run; index: number; onChange: (index: number) => void; playing: boolean; onToggle: () => void;
 }) {
@@ -356,6 +405,7 @@ export function App() {
           </div>
           {replay && <ReleaseFork replay={replay} path={selection.path} onSelect={(path) => choose(path, index)} />}
         </section>
+        <Mechanism />
         <section id="replay" className="replay" aria-labelledby="replay-title" data-path={selection.path}>
           <header className="section-heading">
             <div><h2 id="replay-title">Release replay</h2><p>{run ? pathLabels[run.path] : 'Recorded transactions'} · test mUSDC</p></div>
